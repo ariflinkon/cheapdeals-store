@@ -26,7 +26,7 @@ class ChannelReportsTest extends TestCase
         $this->message('whatsapp', ['delivered_at' => now(), 'opened_at' => now()]);
         $this->message('sms', ['status' => 'failed', 'sent_at' => null, 'error' => 'No SIM']);
         $order = Order::create(['status' => 'pending', 'total' => 700, 'customer_email' => 'a@example.com',
-            'attribution' => ['utm_source' => 'shebafile', 'utm_medium' => 'whatsapp', 'utm_campaign' => 'eid']]);
+            'attribution' => ['utm_source' => 'cheapdeals', 'utm_medium' => 'whatsapp', 'utm_campaign' => 'eid']]);
         $order->forceFill(['status' => 'completed', 'paid_at' => now()])->save();
 
         $all = ChannelReport::make(now()->subDay(), now())->totals();

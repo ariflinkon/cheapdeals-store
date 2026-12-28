@@ -78,7 +78,7 @@ class OldStoreLinks
 
     protected function product(string $slug): ?RedirectResponse
     {
-        $product = Product::query()->live()->where(fn ($query) => $query->where('meta->legacy_slug', $slug)->orWhere('slug', $slug))->first();
+        $product = Product::query()->live()->where('meta->legacy_slug', $slug)->first();
 
         return $product ? redirect()->to($product->url(), 301) : null;
     }
