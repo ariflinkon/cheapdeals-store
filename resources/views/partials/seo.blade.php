@@ -19,5 +19,7 @@
 @endif
 @if (setting('seo.google_verification'))<meta name="google-site-verification" content="{{ setting('seo.google_verification') }}">
 @endif
+@if (setting('seo.facebook_verification'))<meta name="facebook-domain-verification" content="{{ setting('seo.facebook_verification') }}">
+@endif
 @if (setting('seo.bing_verification'))<meta name="msvalidate.01" content="{{ setting('seo.bing_verification') }}">
 @endif

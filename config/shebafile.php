@@ -235,7 +235,7 @@ return [
 
         // Marketing only: SMS and WhatsApp never carry product delivery.
         'marketing' => [
-            'utm_source' => 'shebafile',
+            'utm_source' => 'cheapdeals',
             'sends_per_minute' => 60,         // campaign speed (shared hosting mail limits)
             'quiet_start' => 22,              // no marketing SMS / WhatsApp from 10 PM …
             'quiet_end' => 9,                 // … to 9 AM (Bangladesh time)
@@ -328,6 +328,7 @@ return [
             'og_image' => null,
             'google_verification' => null,
             'bing_verification' => null,
+            'facebook_verification' => null,  // Meta Business Suite → Brand safety → Domains
             'noindex_site' => false,          // true on a staging copy: search engines are asked not to index anything
             'robots_extra' => null,           // extra lines for robots.txt
         ],

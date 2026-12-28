@@ -4,6 +4,7 @@ use App\Http\Middleware\AuthenticateApiToken;
 use App\Http\Middleware\CaptureAttribution;
 use App\Http\Middleware\EnsureEmailIsVerifiedWhenRequired;
 use App\Http\Middleware\MaintenanceMode;
+use App\Http\Middleware\OldStoreLinks;
 use App\Http\Middleware\ResolveVisitorContext;
 use App\Http\Middleware\TrackAffiliate;
 use App\Services\Tracking\Identity;
@@ -29,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             ResolveVisitorContext::class,
+            OldStoreLinks::class,
             MaintenanceMode::class,
             CaptureAttribution::class,
             TrackAffiliate::class,

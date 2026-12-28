@@ -94,27 +94,15 @@ cd ~/domains/cheapdeals.live/cheapdeals && php artisan schedule:run >> /dev/null
 
 **ইমেইল:** **Settings → E-mail**-এ পাঠানোর সার্ভিস বাছুন (নিজের মেইলবক্স SMTP, PHP mail, অথবা Brevo/Sender.net/Mailjet/Mailtrap/Resend API — ক্রম ও লিমিট অনুযায়ী অটো ফেইলওভার) আর **Spam check**-এ যে DNS রেকর্ড Missing দেখায় সেগুলো hPanel → DNS-এ যোগ করুন।
 
-## ৫ক. পুরোনো WooCommerce ডেটা আনা (শুধু একবার)
-
-পুরোনো সাইটের প্রোডাক্ট, কাস্টমার ও অর্ডার (আসল স্ট্যাটাসসহ) নতুন ডাটাবেজে আনতে, ইনস্টলের পরে **একবার** চালান। কোনো কাস্টমারকে কোনো ইমেইল যাবে না।
-
-1. দুটো CSV (`wc-products.csv`, `orders_full.csv`) File Manager দিয়ে `~/import/` ফোল্ডারে রাখুন (public_html-এর বাইরে)।
-2. চালান:
+## ৫ক. পুরোনো WooCommerce ডেটা আনা
 
 ```bash
-cd ~/domains/cheapdeals.live/cheapdeals
-php artisan shebafile:import-legacy \
-  --products=~/import/wc-products.csv --orders=~/import/orders_full.csv \
-  --wp-uploads=~/domains/cheapdeals.live/public_html_old/wp-content/uploads
+php artisan cheapdeals:import-woo ~/domains/cheapdeals.live/public_html_old
 ```
 
-`--wp-uploads` দিলে পুরোনো প্রোডাক্টের ছবি ও ডাউনলোড ফাইল নতুন সাইটে কপি হয়। আগে দেখে নিতে চাইলে শেষে `--dry-run` যোগ করুন (কিছু সেভ হয় না)। দুবার চালালেও ডুপ্লিকেট হয় না।
+পুরোনো ডাটাবেজ শুধু পড়া হয়, কিছু বদলায় না, কাউকে ইমেইলও যায় না। আসে: প্রোডাক্ট ও ডাউনলোড ফাইল, কাস্টমার, সব অর্ডার (নোট, লেনদেন নম্বর, ট্র্যাশসহ), ডাউনলোডের অধিকার ও ইতিহাস, abandoned cart, রিভিউ, পেজ ভিউ। আবার চালালে শুধু নতুন বা বদলানো অর্ডার আসে।
 
-3. শেষ হলে `~/import/` ফোল্ডারের CSV মুছে দিন (এতে কাস্টমারের ব্যক্তিগত তথ্য আছে)।
-
-ইমপোর্ট শেষে পুরোনো পেইড অর্ডারের কাস্টমাররা নিজে থেকেই ডাউনলোড অ্যাক্সেস পান (ইমেইল যায় না; ডাউনলোডের মেয়াদ ইমপোর্টের দিন থেকে গোনা হয়)। পরে প্রোডাক্টে ফাইল যোগ করলে আবার চালাতে পারেন: `php artisan shebafile:grant-access`
-
-ইমপোর্ট করা কাস্টমারদের পাসওয়ার্ড নেই; তারা Google/Facebook দিয়ে অথবা "পাসওয়ার্ড ভুলে গেছি" থেকে লগইন করবেন। যে অর্ডারের প্রোডাক্ট পুরোনো ক্যাটালগে আর নেই, সেগুলো "Draft + Hidden" প্রোডাক্ট হিসেবে তৈরি হয়; অ্যাডমিন → Products-এ Source = import ফিল্টারে দেখা যাবে।
+পুরোনো ইমেইলের ডাউনলোড লিংক, থ্যাংক-ইউ লিংক আর চলমান PayStation পেমেন্ট নতুন সাইটেও কাজ করে (`app/Http/Middleware/OldStoreLinks.php`)।
 
 ## ৫খ. ১৫টি প্রোডাক্ট পেজ বসানো (বিজ্ঞাপনের লিংক)
 

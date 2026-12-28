@@ -51,6 +51,7 @@ class SeoSettings extends SettingsPage
                 TextInput::make('title_separator')->label(__('Title separator'))->maxLength(5),
             ]),
             Section::make(__('Search engines'))->columns(2)->schema([
+                TextInput::make('facebook_verification')->label(__('Facebook domain verification code'))->maxLength(100),
                 TextInput::make('google_verification')->label(__('Google Search Console verification code'))->maxLength(100),
                 TextInput::make('bing_verification')->label(__('Bing Webmaster verification code'))->maxLength(100),
                 Textarea::make('robots_extra')->label(__('Extra robots.txt lines'))->rows(3)->columnSpanFull(),
