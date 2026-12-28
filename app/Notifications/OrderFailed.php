@@ -22,7 +22,7 @@ class OrderFailed extends OrderStatusNotification
         $mail = (new MailMessage)
             ->subject(__('mail.failed.subject', ['number' => $order->number]))
             ->greeting(__('delivery.mail.greeting', ['name' => $this->customerName()]))
-            ->line(new HtmlString(BrandedMail::panel('<p style="margin:0;font-size:15px;line-height:23px;color:#1B1356">'
+            ->line(new HtmlString(BrandedMail::panel('<p style="margin:0;font-size:15px;line-height:23px;color:#00214F">'
                 .e(__('mail.failed.intro', ['number' => $order->number])).'</p>', 'alert')))
             ->line(new HtmlString(BrandedMail::productList($order)))
             ->action(__('mail.failed.action'), $this->retryUrl())

@@ -1,5 +1,5 @@
 {{--
-    Storefront layout (design v2, WebsitePlanet style). Plain CSS + a small vanilla JS file from
+    Storefront layout (design: see the note at the top of public/store/store.css). Plain CSS + a small vanilla JS file from
     public/store; fonts are self-hosted. Pages fill @section('content') and may set
     title, description, og_image, noindex, and @push('head') / @push('scripts').
 --}}
@@ -12,13 +12,16 @@
     <title>@hasSection('title')@yield('title') · {{ t(setting('general.site_name')) }}@else{{ t(setting('general.site_name')) }} · {{ t(setting('general.tagline')) }}@endif</title>
     <script>try{var t=localStorage.getItem('sf-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
     @php($fonts = \App\Support\Fonts::head())
-    @if ($fonts['preload_en'])<link rel="preload" href="/store/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>@endif
-    @if (is_bn() && $fonts['preload_bn'])<link rel="preload" href="/store/fonts/anek-bangla-bengali.woff2" as="font" type="font/woff2" crossorigin>@endif
+    @php($script = is_bn() ? 'bengali' : 'latin')
+    @if ($fonts[is_bn() ? 'preload_bn' : 'preload_en'])
+        <link rel="preload" href="/store/fonts/baloo-da-2-{{ $script }}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="/store/fonts/hind-siliguri-{{ $script }}-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    @endif
     <link rel="stylesheet" href="{{ \App\Support\Storefront::asset('store.css') }}">
     @foreach ($fonts['links'] as $href)<link rel="stylesheet" href="{{ $href }}">@endforeach
     <style>{!! $fonts['css'] !!}</style>
     <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0D0A2B" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#001228" media="(prefers-color-scheme: dark)">
     @include('partials.seo')
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">

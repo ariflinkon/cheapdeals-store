@@ -1,22 +1,21 @@
 @use('App\Support\Storefront')
-{{-- 4. Bestseller spotlight --}}
+{{-- Bestsellers: one large, the rest beside it --}}
 @if ($spotlight->count() > 1)
-    <section class="spot">
+    <section class="band spot">
         <div class="wrap">
-            <h2 class="c">{{ $d['heading'] ?? null ?: __('store.home.spot_title') }}</h2>
-            <p class="lead c">{{ $d['text'] ?? null ?: __('store.home.spot_text') }}</p>
-            <div class="stabs" role="tablist">
+            <div class="sech"><h2>{{ $d['heading'] ?? null ?: __('store.home.spot_title') }}</h2><p>{{ $d['text'] ?? null ?: __('store.home.spot_text') }}</p></div>
+            <div class="top3">
                 @foreach ($spotlight as $i => $p)
-                    <button type="button" role="tab" data-spot="{{ $i }}" aria-selected="{{ $i ? 'false' : 'true' }}" @class(['on' => ! $i])>
-                        @php($ico = $p->categories->first() ? Storefront::categoryIcon($p->categories->first()) : 'grid')
-                        <span class="sti"><x-ico n="{{ $ico !== 'grid' ? $ico : Storefront::typeIcon($p) }}"/></span>
-                        <span class="stl">{{ Str::limit(t($p->categories->first()?->name) ?: t($p->name), 26) }}</span>
-                    </button>
+                    <a @class(['t3', 'is-big' => ! $i]) href="{{ $p->url() }}">
+                        @include('partials.store.thumb', ['src' => Storefront::image($p, $i ? 480 : 720), 'type' => $p->type, 'w' => $i ? 240 : 560, 'alt' => ''])
+                        <span class="t3b">
+                            <b>{{ t($p->name) }}</b>
+                            @unless ($i)<span class="t3x">{{ Storefront::excerpt($p->short_description, 150) }}</span>@endunless
+                            @include('partials.store.price', ['now' => $p->price(), 'was' => $p->isOnSale() ? $p->regular_price : null, 'class' => $i ? '' : 'xl'])
+                        </span>
+                    </a>
                 @endforeach
             </div>
-            @foreach ($spotlight as $i => $p)
-                @include('partials.store.spotlight', ['p' => $p, 'i' => $i])
-            @endforeach
         </div>
     </section>
 @endif

@@ -9,5 +9,5 @@
 <meta name="supported-color-schemes" content="light">
 <title>{{ $title }}</title>
 </head>
-<body style="margin:0;padding:0;background:{{ $bg }};-webkit-text-size-adjust:100%;font-family:{{ $font }};color:#1B1356">
+<body style="margin:0;padding:0;background:{{ $bg }};-webkit-text-size-adjust:100%;font-family:{{ $font }};color:#00214F">
 @if (filled($preheader))<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:{{ $bg }};opacity:0">{{ $preheader }}&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>@endif

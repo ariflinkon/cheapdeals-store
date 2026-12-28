@@ -66,15 +66,15 @@ class NewOrderAlert extends Notification
     {
         $order = $this->order;
         $rows = [
-            __('mail.alert.customer') => e($order->customer_name ?: '—').'<br><a href="mailto:'.e($order->customer_email).'" style="color:#771095;text-decoration:none">'.e($order->customer_email).'</a>'
+            __('mail.alert.customer') => e($order->customer_name ?: '—').'<br><a href="mailto:'.e($order->customer_email).'" style="color:#B84300;text-decoration:none">'.e($order->customer_email).'</a>'
                 .($order->customer_phone ? ' · '.e($order->customer_phone) : ''),
             __('mail.alert.payment') => e($order->payment_method_title ?: '—').($order->transaction_id ? ' · '.e($order->transaction_id) : ''),
         ];
         $html = BrandedMail::label('#'.$order->number.' · '.number_format((float) $order->total, 0).' BDT')
             .'<table role="presentation" cellpadding="0" cellspacing="0" border="0">';
         foreach ($rows as $label => $value) {
-            $html .= '<tr><td style="padding:3px 14px 3px 0;font-size:13px;line-height:20px;color:#5E5679;vertical-align:top;white-space:nowrap">'.e($label).'</td>'
-                .'<td style="padding:3px 0;font-size:14px;line-height:20px;color:#1B1356">'.$value.'</td></tr>';
+            $html .= '<tr><td style="padding:3px 14px 3px 0;font-size:13px;line-height:20px;color:#4A5A75;vertical-align:top;white-space:nowrap">'.e($label).'</td>'
+                .'<td style="padding:3px 0;font-size:14px;line-height:20px;color:#00214F">'.$value.'</td></tr>';
         }
 
         return $html.'</table>';

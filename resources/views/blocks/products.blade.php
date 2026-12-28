@@ -2,7 +2,7 @@
 @php($block['products']->loadMissing('categories'))
 <section id="{{ $id }}" class="blk blk-prod">
     <div class="wrap">
-        @if (! empty($block['heading']))<h2 class="c">{{ $block['heading'] }}</h2>@endif
+        @if (! empty($block['heading']))<h2>{{ $block['heading'] }}</h2>@endif
         <div class="grid">@foreach ($block['products'] as $product)<x-product-card :product="$product"/>@endforeach</div>
     </div>
 </section>

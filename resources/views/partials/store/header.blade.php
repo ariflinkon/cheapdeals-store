@@ -23,9 +23,50 @@
     <div class="hin">
         <button type="button" class="ib m-only" data-mob aria-label="{{ __('store.menu') }}" aria-controls="mob" aria-expanded="false"><x-ico n="menu"/></button>
         <a class="logo" href="{{ route('home') }}" aria-label="{{ t(setting('general.site_name')) }}">
-            <img class="lg-l" src="/brand/cheapdeals-logo.webp" width="640" height="177" alt="Cheap Deals">
-            <img class="lg-d" src="/brand/cheapdeals-logo-white.webp" width="653" height="177" alt="Cheap Deals">
+            <img class="lg-l" src="/brand/cheapdeals-logo.webp" width="770" height="123" alt="Cheap Deals">
+            <img class="lg-d" src="/brand/cheapdeals-logo-white.webp" width="736" height="116" alt="Cheap Deals">
         </a>
+        <form class="hsr" action="{{ route('search') }}" method="get" role="search">
+            <input type="search" name="q" value="{{ request()->routeIs('search') ? request('q') : '' }}" placeholder="{{ __('store.search_placeholder') }}"
+                   aria-label="{{ __('store.search') }}" autocomplete="off" data-suggest="{{ route('search.suggest') }}">
+            <button type="submit" aria-label="{{ __('store.search') }}"><x-ico n="search"/></button>
+            <div class="sug" hidden data-none="{{ __('store.search_none') }}" data-all="{{ __('store.search_all_short') }}"></div>
+        </form>
+
+        <button type="button" class="ib thm" data-theme-toggle aria-label="{{ __('store.theme.toggle') }}" title="{{ __('store.theme.toggle') }}"><x-ico n="moon" class="t-moon"/><x-ico n="sun" class="t-sun"/></button>
+        <a class="ib" href="{{ route('cart') }}" aria-label="{{ __('store.cart') }}"><x-ico n="cart"/><span class="bdg" @if (! $cartCount) hidden @endif>{{ bn_digits($cartCount) }}</span></a>
+        {{-- My account: sign-in / sign-up or account links, plus language and currency. --}}
+        <div class="dd acc">
+            <button type="button" class="btn sm accb" data-dd aria-expanded="false" aria-haspopup="true" aria-label="{{ __('store.account') }}"><x-ico n="user"/><span class="acct">{{ __('store.account') }}</span><x-ico n="down" class="acct"/></button>
+            <div class="ddm accm" hidden>
+                @if ($customer)
+                    <div class="acch"><b>{{ $customer->name }}</b><span>{{ $customer->email }}</span></div>
+                    <a href="{{ route('account.dashboard') }}"><span class="al"><x-ico n="user"/>{{ __('store.account') }}</span></a>
+                    <a href="{{ route('account.orders') }}"><span class="al"><x-ico n="receipt"/>{{ __('store.footer.orders') }}</span></a>
+                    <a href="{{ route('account.downloads') }}"><span class="al"><x-ico n="dl"/>{{ __('store.footer.downloads') }}</span></a>
+                    <form method="post" action="{{ route('logout') }}">@csrf<button type="submit"><x-ico n="arrow"/>{{ __('store.logout') }}</button></form>
+                @else
+                    <a class="btn sm" href="{{ route('login') }}">{{ __('store.login') }}</a>
+                    <a class="btn sm out" href="{{ route('register') }}">{{ __('store.register') }}</a>
+                @endif
+                <div class="accs">{{ __('store.language') }}</div>
+                <div class="accp">
+                    @foreach (config('shebafile.locales') as $code => $meta)
+                        <a href="{{ route('preferences.locale', $code) }}" hreflang="{{ $meta['hreflang'] }}" rel="nofollow" @class(['on' => $code === app()->getLocale()])>{{ $meta['native'] }}</a>
+                    @endforeach
+                </div>
+                @if (count($codes) > 1)
+                    <div class="accs">{{ __('store.currency') }}</div>
+                    <div class="accp">
+                        @foreach ($codes as $code)
+                            <a href="{{ route('preferences.currency', $code) }}" rel="nofollow" @class(['on' => $code === current_currency()]) title="{{ t($currencies->get($code)['name']) }}">{{ $currencies->get($code)['symbol'] }} {{ $code }}</a>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+    <div class="hnav">
         <nav class="mnav" aria-label="{{ __('store.menu') }}">
             @foreach ($main as $i => $item)
                 @switch($item['display'])
@@ -75,46 +116,6 @@
                 </div>
             @endif
         </nav>
-
-        <form class="hsr" action="{{ route('search') }}" method="get" role="search">
-            <x-ico n="search"/>
-            <input type="search" name="q" value="{{ request()->routeIs('search') ? request('q') : '' }}" placeholder="{{ __('store.search_placeholder') }}"
-                   aria-label="{{ __('store.search') }}" autocomplete="off" data-suggest="{{ route('search.suggest') }}">
-            <div class="sug" hidden data-none="{{ __('store.search_none') }}" data-all="{{ __('store.search_all_short') }}"></div>
-        </form>
-
-        <button type="button" class="ib thm" data-theme-toggle aria-label="{{ __('store.theme.toggle') }}" title="{{ __('store.theme.toggle') }}"><x-ico n="moon" class="t-moon"/><x-ico n="sun" class="t-sun"/></button>
-        <a class="ib" href="{{ route('cart') }}" aria-label="{{ __('store.cart') }}"><x-ico n="cart"/><span class="bdg" @if (! $cartCount) hidden @endif>{{ bn_digits($cartCount) }}</span></a>
-        {{-- My account: sign-in / sign-up or account links, plus language and currency. --}}
-        <div class="dd acc">
-            <button type="button" class="btn sm accb" data-dd aria-expanded="false" aria-haspopup="true" aria-label="{{ __('store.account') }}"><x-ico n="user"/><span class="acct">{{ __('store.account') }}</span><x-ico n="down" class="acct"/></button>
-            <div class="ddm accm" hidden>
-                @if ($customer)
-                    <div class="acch"><b>{{ $customer->name }}</b><span>{{ $customer->email }}</span></div>
-                    <a href="{{ route('account.dashboard') }}"><span class="al"><x-ico n="user"/>{{ __('store.account') }}</span></a>
-                    <a href="{{ route('account.orders') }}"><span class="al"><x-ico n="receipt"/>{{ __('store.footer.orders') }}</span></a>
-                    <a href="{{ route('account.downloads') }}"><span class="al"><x-ico n="dl"/>{{ __('store.footer.downloads') }}</span></a>
-                    <form method="post" action="{{ route('logout') }}">@csrf<button type="submit"><x-ico n="arrow"/>{{ __('store.logout') }}</button></form>
-                @else
-                    <a class="btn sm" href="{{ route('login') }}">{{ __('store.login') }}</a>
-                    <a class="btn sm out" href="{{ route('register') }}">{{ __('store.register') }}</a>
-                @endif
-                <div class="accs">{{ __('store.language') }}</div>
-                <div class="accp">
-                    @foreach (config('shebafile.locales') as $code => $meta)
-                        <a href="{{ route('preferences.locale', $code) }}" hreflang="{{ $meta['hreflang'] }}" rel="nofollow" @class(['on' => $code === app()->getLocale()])>{{ $meta['native'] }}</a>
-                    @endforeach
-                </div>
-                @if (count($codes) > 1)
-                    <div class="accs">{{ __('store.currency') }}</div>
-                    <div class="accp">
-                        @foreach ($codes as $code)
-                            <a href="{{ route('preferences.currency', $code) }}" rel="nofollow" @class(['on' => $code === current_currency()]) title="{{ t($currencies->get($code)['name']) }}">{{ $currencies->get($code)['symbol'] }} {{ $code }}</a>
-                        @endforeach
-                    </div>
-                @endif
-            </div>
-        </div>
     </div>
 
     {{-- Mega menus --}}
@@ -260,7 +261,7 @@
 {{-- Mobile drawer --}}
 <div class="mob" id="mob" aria-label="{{ __('store.menu') }}" hidden>
     <div class="row" style="justify-content:space-between">
-        <a class="logo" href="{{ route('home') }}"><img class="lg-l" src="/brand/cheapdeals-logo.webp" width="640" height="177" alt="Cheap Deals"><img class="lg-d" src="/brand/cheapdeals-logo-white.webp" width="653" height="177" alt="Cheap Deals"></a>
+        <a class="logo" href="{{ route('home') }}"><img class="lg-l" src="/brand/cheapdeals-logo.webp" width="770" height="123" alt="Cheap Deals"><img class="lg-d" src="/brand/cheapdeals-logo-white.webp" width="736" height="116" alt="Cheap Deals"></a>
         <button type="button" class="ib" data-mob-close aria-label="{{ __('store.close') }}"><x-ico n="x"/></button>
     </div>
     <form class="msr" action="{{ route('search') }}" method="get" role="search"><x-ico n="search"/><input type="search" name="q" placeholder="{{ __('store.search_placeholder') }}" aria-label="{{ __('store.search') }}"></form>

@@ -1,7 +1,7 @@
 {{-- Page-builder block. Gets $block (data, already in the visitor's language), $id (anchor) and $context (product or null). --}}
 <section id="{{ $id }}" class="blk blk-tst">
     <div class="wrap">
-        @if (! empty($block['heading']))<h2 class="c">{{ $block['heading'] }}</h2>@endif
+        @if (! empty($block['heading']))<h2>{{ $block['heading'] }}</h2>@endif
         <div class="tgrid">
             @foreach ($block['items'] as $item)
                 <figure class="tst">

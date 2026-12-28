@@ -6,21 +6,21 @@
 <html>
 <head>
 <style>
-    body { font-family: freesans; font-size: 9.5pt; color: #1F1A33; }
-    .muted { color: #6B6680; }
-    h1 { font-size: 20pt; color: #1B1356; margin: 0; letter-spacing: 1px; }
+    body { font-family: freesans; font-size: 9.5pt; color: #33425C; }
+    .muted { color: #5B6A84; }
+    h1 { font-size: 20pt; color: #00214F; margin: 0; letter-spacing: 1px; }
     .badge { font-size: 9pt; font-weight: bold; padding: 3px 8px; border: 1.2px solid #13804A; color: #13804A; }
     .badge-due { border-color: #B45309; color: #B45309; }
     .badge-refund { border-color: #D3263F; color: #D3263F; }
     table { border-collapse: collapse; width: 100%; }
     .meta td { padding: 2px 0; vertical-align: top; }
-    .items th { background: #1B1356; color: #fff; font-size: 8.5pt; text-align: left; padding: 7px 8px; }
-    .items td { padding: 8px; border-bottom: 0.6px solid #E4E0EE; vertical-align: top; }
+    .items th { background: #00214F; color: #fff; font-size: 8.5pt; text-align: left; padding: 7px 8px; }
+    .items td { padding: 8px; border-bottom: 0.6px solid #D3DEEC; vertical-align: top; }
     .num { text-align: right; white-space: nowrap; }
     .totals td { padding: 4px 8px; }
-    .grand td { font-size: 11.5pt; font-weight: bold; color: #1B1356; border-top: 1.2px solid #1B1356; padding-top: 7px; }
-    .box { background: #F6F2FB; padding: 10px 12px; }
-    .footer { font-size: 8pt; color: #6B6680; text-align: center; }
+    .grand td { font-size: 11.5pt; font-weight: bold; color: #00214F; border-top: 1.2px solid #00214F; padding-top: 7px; }
+    .box { background: #F2F6FB; padding: 10px 12px; }
+    .footer { font-size: 8pt; color: #5B6A84; text-align: center; }
 </style>
 </head>
 <body>

@@ -1,5 +1,5 @@
 /* Cheap Deals storefront: small vanilla JS, no dependencies. Every page works without it;
-   this adds mega menus, live search, tabs, the hero stepper, countdowns and AJAX niceties. */
+   this adds mega menus, live search, tabs, the hero picker, countdowns and AJAX niceties. */
 (() => {
   'use strict';
   // A product image that fails to load is hidden; its box keeps the placeholder background.
@@ -157,36 +157,15 @@
     $$('[data-big]', card).forEach(img => img.hidden = img.dataset.big !== btn.dataset.th);
   }));
 
-  /* ── Hero stepper ──────────────────────────────────────────────────── */
+  /* ── Hero picker: small pictures switch the product on show ─────────── */
   const hero = $('[data-hero]');
   if (hero) {
-    const steps = $$('[data-step]', hero), n = steps.length;
-    const track = $('.track', hero), notch = $('.notch', hero);
-    let cur = 0, auto = 0;
-    const place = () => {
-      if (!n) return;
-      const pc = (cur + 0.5) / n * 100;
-      if (track) {
-        $('.fill', track).style.width = pc + '%';
-        $('.knob', track).style.left = pc + '%';
-        $('.chev', track).style.left = pc + '%';
-      }
-      const r = steps[cur].getBoundingClientRect(), hr = hero.getBoundingClientRect();
-      if (notch) notch.style.left = (r.left - hr.left + r.width / 2) + 'px';
-    };
+    const steps = $$('[data-step]', hero);
     const go = i => {
-      cur = (i + n) % n;
-      steps.forEach((b, k) => { b.classList.toggle('on', k === cur); b.setAttribute('aria-selected', String(k === cur)); });
-      $$('[data-win]', hero).forEach(w => w.hidden = +w.dataset.win !== cur);
-      $$('[data-band]').forEach(b => b.hidden = +b.dataset.band !== cur);
-      place();
+      steps.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', String(k === i)); });
+      $$('[data-win]', hero).forEach(w => w.hidden = +w.dataset.win !== i);
     };
-    const play = () => { if (!reduced && n > 1) { clearInterval(auto); auto = setInterval(() => go(cur + 1), 7000); } };
-    steps.forEach((b, k) => b.addEventListener('click', () => { go(k); play(); }));
-    hero.addEventListener('mouseenter', () => clearInterval(auto));
-    hero.addEventListener('mouseleave', play);
-    addEventListener('resize', place);
-    if (n) { go(0); play(); } else if (notch) notch.style.left = '50%';
+    steps.forEach((b, k) => b.addEventListener('click', () => go(k)));
   }
 
   /* ── Flash messages ────────────────────────────────────────────────── */
@@ -245,13 +224,15 @@
     tick();
   });
 
-  /* ── Product page: table of contents highlight ─────────────────────── */
-  const toc = $$('.toc a[href^="#"]');
-  if (toc.length && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(entries => entries.forEach(en => {
-      if (en.isIntersecting) toc.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));
-    }), {rootMargin: '-30% 0px -60% 0px'});
-    toc.forEach(a => { const s = $(a.getAttribute('href')); s && io.observe(s); });
+  /* ── Product page: the buy bar shows after the first button is gone and steps aside at the order form ── */
+  const bar = $('[data-mcta]'), first = $('.offa, .offb'), orderForm = $('#order');
+  if (bar && first && orderForm && 'IntersectionObserver' in window) {
+    const seen = new Set();
+    const watch = new IntersectionObserver(list => {
+      list.forEach(en => en.isIntersecting ? seen.add(en.target) : seen.delete(en.target));
+      bar.classList.toggle('is-away', seen.size > 0);
+    });
+    [first, orderForm].forEach(el => watch.observe(el));
   }
 
   /* ── Order bumps: keep the shown total in step with the ticked boxes ── */

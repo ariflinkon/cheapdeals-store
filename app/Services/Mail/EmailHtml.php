@@ -20,13 +20,13 @@ class EmailHtml
 
     /** Brand palette used by every e-mail. */
     public const COLORS = [
-        'purple' => '#771095',
-        'indigo' => '#1B1356',
-        'violet' => '#402B99',
-        'lavender' => '#EFE3F6',
-        'soft' => '#F6F3FB',
-        'line' => '#E4DCEF',
-        'muted' => '#5E5679',
+        'purple' => '#B84300',
+        'indigo' => '#00214F',
+        'violet' => '#0A4A9E',
+        'lavender' => '#FFEEE3',
+        'soft' => '#F2F6FB',
+        'line' => '#D3DEEC',
+        'muted' => '#4A5A75',
         'success' => '#13804A',
         'alert' => '#D3263F',
     ];
@@ -38,24 +38,24 @@ class EmailHtml
      * Text: sf-h1, sf-h2, sf-label, sf-muted, sf-small, sf-code, sf-link.
      */
     public const CLASSES = [
-        'sf-btn' => 'display:inline-block;background:#771095;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;line-height:20px;padding:12px 22px;border-radius:4px;border:1px solid #771095',
-        'sf-btn-secondary' => 'display:inline-block;background:#FFFFFF;color:#1B1356;text-decoration:none;font-weight:600;font-size:15px;line-height:20px;padding:11px 20px;border-radius:4px;border:1px solid #CDBFE0',
-        'sf-btn-drive' => 'display:inline-block;background:#241A66;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;line-height:18px;padding:10px 16px;border-radius:4px;border:1px solid #241A66',
+        'sf-btn' => 'display:inline-block;background:#B84300;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;line-height:20px;padding:12px 22px;border-radius:4px;border:1px solid #B84300',
+        'sf-btn-secondary' => 'display:inline-block;background:#FFFFFF;color:#00214F;text-decoration:none;font-weight:600;font-size:15px;line-height:20px;padding:11px 20px;border-radius:4px;border:1px solid #C3D2E6',
+        'sf-btn-drive' => 'display:inline-block;background:#0A3A7A;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;line-height:18px;padding:10px 16px;border-radius:4px;border:1px solid #0A3A7A',
         'sf-btn-success' => 'display:inline-block;background:#13804A;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;line-height:20px;padding:12px 22px;border-radius:4px;border:1px solid #13804A',
         'sf-btn-alert' => 'display:inline-block;background:#D3263F;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;line-height:20px;padding:12px 22px;border-radius:4px;border:1px solid #D3263F',
-        'sf-box' => 'background:#F6F3FB;border:1px solid #E4DCEF;border-radius:4px;padding:16px 18px;margin:0 0 18px',
-        'sf-creds' => 'background:#FFFFFF;border:1px solid #E4DCEF;border-left:3px solid #771095;border-radius:4px;padding:14px 16px;margin:0 0 18px',
-        'sf-note' => 'background:#F6F3FB;border-radius:4px;padding:12px 14px;margin:0 0 18px;font-size:13px;line-height:20px;color:#5E5679',
-        'sf-alert' => 'background:#FDF0F2;border:1px solid #F3C4CC;border-left:3px solid #D3263F;border-radius:4px;padding:14px 16px;margin:0 0 18px;color:#1B1356',
-        'sf-success' => 'background:#EEF8F2;border:1px solid #BFE3CD;border-left:3px solid #13804A;border-radius:4px;padding:14px 16px;margin:0 0 18px;color:#1B1356',
-        'sf-divider' => 'border:0;border-top:1px solid #E4DCEF;margin:22px 0;height:0',
-        'sf-h1' => 'margin:0 0 12px;font-size:22px;line-height:30px;font-weight:700;color:#1B1356',
-        'sf-h2' => 'margin:0 0 10px;font-size:16px;line-height:24px;font-weight:700;color:#1B1356',
-        'sf-label' => 'margin:0 0 8px;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#771095',
-        'sf-muted' => 'color:#5E5679',
+        'sf-box' => 'background:#F2F6FB;border:1px solid #D3DEEC;border-radius:4px;padding:16px 18px;margin:0 0 18px',
+        'sf-creds' => 'background:#FFFFFF;border:1px solid #D3DEEC;border-left:3px solid #B84300;border-radius:4px;padding:14px 16px;margin:0 0 18px',
+        'sf-note' => 'background:#F2F6FB;border-radius:4px;padding:12px 14px;margin:0 0 18px;font-size:13px;line-height:20px;color:#4A5A75',
+        'sf-alert' => 'background:#FDF0F2;border:1px solid #F3C4CC;border-left:3px solid #D3263F;border-radius:4px;padding:14px 16px;margin:0 0 18px;color:#00214F',
+        'sf-success' => 'background:#EEF8F2;border:1px solid #BFE3CD;border-left:3px solid #13804A;border-radius:4px;padding:14px 16px;margin:0 0 18px;color:#00214F',
+        'sf-divider' => 'border:0;border-top:1px solid #D3DEEC;margin:22px 0;height:0',
+        'sf-h1' => 'margin:0 0 12px;font-size:22px;line-height:30px;font-weight:700;color:#00214F',
+        'sf-h2' => 'margin:0 0 10px;font-size:16px;line-height:24px;font-weight:700;color:#00214F',
+        'sf-label' => 'margin:0 0 8px;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B84300',
+        'sf-muted' => 'color:#4A5A75',
         'sf-small' => 'font-size:13px;line-height:20px',
-        'sf-code' => 'font-family:Consolas,Menlo,monospace;font-size:14px;background:#F6F3FB;border:1px solid #E4DCEF;border-radius:3px;padding:2px 6px;color:#1B1356',
-        'sf-link' => 'color:#771095;text-decoration:underline',
+        'sf-code' => 'font-family:Consolas,Menlo,monospace;font-size:14px;background:#F2F6FB;border:1px solid #D3DEEC;border-radius:3px;padding:2px 6px;color:#00214F',
+        'sf-link' => 'color:#B84300;text-decoration:underline',
     ];
 
     /** Elements removed with everything inside them. */
@@ -64,9 +64,9 @@ class EmailHtml
     protected const URL_ATTRIBUTES = ['href', 'src', 'action', 'background', 'poster', 'lowsrc', 'dynsrc', 'xlink:href', 'formaction'];
 
     /** Plain tags get the brand typography too, so simple HTML looks right without classes. */
-    public const BASE = 'p{margin:0 0 14px;font-size:15px;line-height:24px;color:#1B1356}'
-        .'h1{margin:0 0 12px;font-size:22px;line-height:30px;color:#1B1356}h2{margin:0 0 10px;font-size:17px;line-height:25px;color:#1B1356}'
-        .'a{color:#771095}td{font-size:15px;line-height:22px}';
+    public const BASE = 'p{margin:0 0 14px;font-size:15px;line-height:24px;color:#00214F}'
+        .'h1{margin:0 0 12px;font-size:22px;line-height:30px;color:#00214F}h2{margin:0 0 10px;font-size:17px;line-height:25px;color:#00214F}'
+        .'a{color:#B84300}td{font-size:15px;line-height:22px}';
 
     public static function css(): string
     {

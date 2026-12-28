@@ -20,19 +20,19 @@ class BrandedMail
 {
     public const FONT = "'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans Bengali','Nirmala UI',sans-serif";
 
-    protected const P = 'margin:0 0 14px;font-size:15px;line-height:24px;color:#1B1356';
+    protected const P = 'margin:0 0 14px;font-size:15px;line-height:24px;color:#00214F';
 
     /** Layout styles (resources/views/mail/layouts): one is the store default, any template can pick another. */
     public const STYLES = [
         'classic' => 'Classic: logo above a white card',
-        'banner' => 'Banner: indigo header band',
+        'banner' => 'Banner: navy header band',
         'minimal' => 'Minimal: plain letter, no card',
         'receipt' => 'Receipt: narrow centred slip',
-        'colored' => 'Colored: brand purple background',
-        'midnight' => 'Midnight: deep indigo background',
-        'lavender' => 'Lavender: soft card on white',
-        'framed' => 'Framed: indigo frame and footer strip',
-        'stripe' => 'Stripe: purple bar down the side',
+        'colored' => 'Colored: brand orange background',
+        'midnight' => 'Midnight: navy background',
+        'lavender' => 'Soft: pale card on white',
+        'framed' => 'Framed: navy frame and footer strip',
+        'stripe' => 'Stripe: orange bar down the side',
         'spotlight' => 'Spotlight: deep header and footer, logo in the middle',
         'headline' => 'Headline: deep hero band with the subject as a big title',
         'edge' => 'Edge: full-width deep header and footer bars',
@@ -42,19 +42,19 @@ class BrandedMail
 
     /** Dark version: the light palette swapped for the brand's deep colours (exact inline values only). */
     protected const DARK = [
-        'color:#1B1356' => 'color:#F1ECFB',
-        'color:#5E5679' => 'color:#BDB4DD',
-        'color:#8C84A6' => 'color:#9188BD',
-        'color:#771095' => 'color:#DDA8F5',
+        'color:#00214F' => 'color:#EDF3FB',
+        'color:#4A5A75' => 'color:#B7C8E2',
+        'color:#6B7A94' => 'color:#9DB5D8',
+        'color:#B84300' => 'color:#FFB98A',
         'background:#FFFFFF' => 'background:#17114A',
-        'background:#F6F3FB' => 'background:#0D0A2B',
-        'background:#EFE3F6' => 'background:#0D0A2B',
+        'background:#F2F6FB' => 'background:#001228',
+        'background:#FFEEE3' => 'background:#001228',
         'background:#EEF8F2' => 'background:#0F3324',
         'background:#FDF0F2' => 'background:#3A1020',
-        '#241A66' => '#402B99',
-        '#E4DCEF' => '#2E2570',
-        '#EFE3F6' => '#2E2570',
-        '#CDBFE0' => '#4A3F99',
+        '#0A3A7A' => '#0A4A9E',
+        '#D3DEEC' => '#14386B',
+        '#FFEEE3' => '#14386B',
+        '#C3D2E6' => '#0A4A9E',
         '#BFE3CD' => '#1D5A3E',
         '#F3C4CC' => '#6B2236',
         'content="light"' => 'content="dark"',
@@ -149,7 +149,7 @@ class BrandedMail
     {
         $html = '';
         if (filled($message->greeting)) {
-            $html .= '<p style="margin:0 0 16px;font-size:17px;line-height:26px;font-weight:600;color:#1B1356">'.e($message->greeting).'</p>';
+            $html .= '<p style="margin:0 0 16px;font-size:17px;line-height:26px;font-weight:600;color:#00214F">'.e($message->greeting).'</p>';
         }
         foreach ($message->introLines as $line) {
             $html .= static::line($line);
@@ -159,11 +159,11 @@ class BrandedMail
             $html .= static::line($line);
         }
         if (filled($message->salutation)) {
-            $html .= '<p style="margin:22px 0 0;font-size:15px;line-height:24px;color:#5E5679">'.nl2br(e($message->salutation)).'</p>';
+            $html .= '<p style="margin:22px 0 0;font-size:15px;line-height:24px;color:#4A5A75">'.nl2br(e($message->salutation)).'</p>';
         }
         if ($message->actionText && $message->actionUrl) {
-            $html .= '<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #E4DCEF;font-size:12px;line-height:18px;color:#5E5679">'
-                .e(__('mail.button_fallback', ['action' => $message->actionText])).'<br><a href="'.e($message->actionUrl).'" style="color:#771095;word-break:break-all">'.e($message->actionUrl).'</a></p>';
+            $html .= '<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #D3DEEC;font-size:12px;line-height:18px;color:#4A5A75">'
+                .e(__('mail.button_fallback', ['action' => $message->actionText])).'<br><a href="'.e($message->actionUrl).'" style="color:#B84300;word-break:break-all">'.e($message->actionUrl).'</a></p>';
         }
 
         return $html;
@@ -194,9 +194,9 @@ class BrandedMail
     {
         $html = e($text);
         $html = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $html);
-        $html = preg_replace('/`([^`]+)`/', '<code style="font-family:Consolas,Menlo,monospace;font-size:14px;background:#F6F3FB;border:1px solid #E4DCEF;border-radius:3px;padding:1px 5px">$1</code>', $html);
+        $html = preg_replace('/`([^`]+)`/', '<code style="font-family:Consolas,Menlo,monospace;font-size:14px;background:#F2F6FB;border:1px solid #D3DEEC;border-radius:3px;padding:1px 5px">$1</code>', $html);
         $html = preg_replace_callback('/\[([^\]]+)\]\(([^)\s]+)\)/', fn ($m) => preg_match('#^(https?:|mailto:)#i', html_entity_decode($m[2]))
-            ? '<a href="'.$m[2].'" style="color:#771095;text-decoration:underline">'.$m[1].'</a>' : $m[1], $html);
+            ? '<a href="'.$m[2].'" style="color:#B84300;text-decoration:underline">'.$m[1].'</a>' : $m[1], $html);
 
         return nl2br($html, false);
     }
@@ -205,11 +205,11 @@ class BrandedMail
     public static function button(string $text, string $url, string $variant = 'primary', string $margin = '0 0 18px'): string
     {
         [$bg, $fg, $border] = match ($variant) {
-            'secondary' => ['#FFFFFF', '#1B1356', '#CDBFE0'],
-            'drive' => ['#241A66', '#FFFFFF', '#241A66'],
+            'secondary' => ['#FFFFFF', '#00214F', '#C3D2E6'],
+            'drive' => ['#0A3A7A', '#FFFFFF', '#0A3A7A'],
             'success' => ['#13804A', '#FFFFFF', '#13804A'],
             'alert' => ['#D3263F', '#FFFFFF', '#D3263F'],
-            default => ['#771095', '#FFFFFF', '#771095'],
+            default => ['#B84300', '#FFFFFF', '#B84300'],
         };
         $small = $variant === 'drive';
 
@@ -220,17 +220,17 @@ class BrandedMail
 
     public static function label(string $text): string
     {
-        return '<p style="margin:0 0 8px;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#771095">'.e($text).'</p>';
+        return '<p style="margin:0 0 8px;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B84300">'.e($text).'</p>';
     }
 
     /** Boxed block. Variants: soft (lavender), creds (white with purple edge), success, alert. */
     public static function panel(string $inner, string $variant = 'soft'): string
     {
         $style = match ($variant) {
-            'creds' => 'background:#FFFFFF;border:1px solid #E4DCEF;border-left:3px solid #771095',
+            'creds' => 'background:#FFFFFF;border:1px solid #D3DEEC;border-left:3px solid #B84300',
             'success' => 'background:#EEF8F2;border:1px solid #BFE3CD;border-left:3px solid #13804A',
             'alert' => 'background:#FDF0F2;border:1px solid #F3C4CC;border-left:3px solid #D3263F',
-            default => 'background:#F6F3FB;border:1px solid #E4DCEF',
+            default => 'background:#F2F6FB;border:1px solid #D3DEEC',
         };
 
         return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px"><tr><td align="left" style="'.$style.';border-radius:4px;padding:16px 18px;text-align:left">'.$inner.'</td></tr></table>';
@@ -242,14 +242,14 @@ class BrandedMail
         $order->loadMissing('items');
         $rows = '';
         foreach ($order->items as $item) {
-            $name = e($item->name).($item->quantity > 1 ? ' <span style="color:#5E5679">× '.(int) $item->quantity.'</span>' : '');
-            $rows .= '<tr><td align="left" style="padding:10px 0;border-bottom:1px solid #E4DCEF;font-size:14px;line-height:21px;color:#1B1356;text-align:left">'.$name.'</td>'
-                .'<td align="right" style="padding:10px 0 10px 12px;border-bottom:1px solid #E4DCEF;font-size:14px;line-height:21px;color:#1B1356;white-space:nowrap">'.e(money($item->total, 'BDT', false)).'</td></tr>';
+            $name = e($item->name).($item->quantity > 1 ? ' <span style="color:#4A5A75">× '.(int) $item->quantity.'</span>' : '');
+            $rows .= '<tr><td align="left" style="padding:10px 0;border-bottom:1px solid #D3DEEC;font-size:14px;line-height:21px;color:#00214F;text-align:left">'.$name.'</td>'
+                .'<td align="right" style="padding:10px 0 10px 12px;border-bottom:1px solid #D3DEEC;font-size:14px;line-height:21px;color:#00214F;white-space:nowrap">'.e(money($item->total, 'BDT', false)).'</td></tr>';
         }
         if ((float) $order->discount_total > 0) {
             $rows .= '<tr><td align="left" style="padding:8px 0 0;font-size:14px;color:#13804A;text-align:left">'.e(__('mail.discount')).'</td><td align="right" style="padding:8px 0 0;font-size:14px;color:#13804A;white-space:nowrap">− '.e(money($order->discount_total, 'BDT', false)).'</td></tr>';
         }
-        $rows .= '<tr><td align="left" style="padding:10px 0 0;font-size:15px;font-weight:700;color:#1B1356;text-align:left">'.e(__('mail.total')).'</td><td align="right" style="padding:10px 0 0;font-size:15px;font-weight:700;color:#1B1356;white-space:nowrap">'.e(money($order->total, 'BDT', false)).'</td></tr>';
+        $rows .= '<tr><td align="left" style="padding:10px 0 0;font-size:15px;font-weight:700;color:#00214F;text-align:left">'.e(__('mail.total')).'</td><td align="right" style="padding:10px 0 0;font-size:15px;font-weight:700;color:#00214F;white-space:nowrap">'.e(money($order->total, 'BDT', false)).'</td></tr>';
 
         return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px">'.$rows.'</table>';
     }
@@ -269,7 +269,7 @@ class BrandedMail
             if (! $product) {
                 continue;
             }
-            $block = '<p style="margin:0 0 4px;font-size:15px;line-height:22px;font-weight:700;color:#1B1356">'.e(t($product->name)).'</p>';
+            $block = '<p style="margin:0 0 4px;font-size:15px;line-height:22px;font-weight:700;color:#00214F">'.e(t($product->name)).'</p>';
             $meta = [];
             if ($entitlement->download_limit !== null) {
                 $meta[] = __('delivery.downloads_left', ['count' => $entitlement->remainingDownloads()]);
@@ -278,12 +278,12 @@ class BrandedMail
                 $meta[] = __('delivery.available_until', ['date' => $entitlement->expires_at->translatedFormat('j F Y')]);
             }
             if ($meta) {
-                $block .= '<p style="margin:0 0 8px;font-size:13px;line-height:19px;color:#5E5679">'.e(implode(' · ', $meta)).'</p>';
+                $block .= '<p style="margin:0 0 8px;font-size:13px;line-height:19px;color:#4A5A75">'.e(implode(' · ', $meta)).'</p>';
             }
 
             $buttons = '';
             if ($reason = $entitlement->blockReason()) {
-                $block .= '<p style="margin:6px 0 0;font-size:13px;line-height:19px;color:#5E5679">'.e(__('delivery.blocked.'.$reason)).'</p>';
+                $block .= '<p style="margin:6px 0 0;font-size:13px;line-height:19px;color:#4A5A75">'.e(__('delivery.blocked.'.$reason)).'</p>';
             } else {
                 foreach ($entitlement->files() as $file) {
                     /** @var ProductFile $file */
@@ -291,7 +291,7 @@ class BrandedMail
                         $isDrive = str_contains($file->external_url, 'google.com');
                         $buttons .= static::inlineButton(($isDrive ? __('mail.open_drive') : __('mail.open_link')).': '.$file->name, $file->external_url);
                         if ($file->isPrivateDrive()) {
-                            $buttons .= '<p style="margin:0 0 8px;font-size:12px;line-height:18px;color:#5E5679">'.e(__('delivery.drive_private', ['email' => $entitlement->email])).'</p>';
+                            $buttons .= '<p style="margin:0 0 8px;font-size:12px;line-height:18px;color:#4A5A75">'.e(__('delivery.drive_private', ['email' => $entitlement->email])).'</p>';
                         }
                     } else {
                         $needsDownloadsPage = true;
@@ -303,34 +303,34 @@ class BrandedMail
                     }
                 }
                 if ($note = t($product->purchase_note)) {
-                    $buttons .= '<p style="margin:6px 0 0;font-size:13px;line-height:20px;color:#5E5679">'.nl2br(e($note), false).'</p>';
+                    $buttons .= '<p style="margin:6px 0 0;font-size:13px;line-height:20px;color:#4A5A75">'.nl2br(e($note), false).'</p>';
                 }
             }
-            $html .= '<tr><td style="padding:14px 0;border-bottom:1px solid #E4DCEF">'.$block.$buttons.'</td></tr>';
+            $html .= '<tr><td style="padding:14px 0;border-bottom:1px solid #D3DEEC">'.$block.$buttons.'</td></tr>';
         }
         if ($html === '') {
             return '';
         }
 
-        $out = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px;border-top:1px solid #E4DCEF">'.$html.'</table>';
+        $out = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px;border-top:1px solid #D3DEEC">'.$html.'</table>';
         $out .= static::button(__('delivery.mail.action'), $downloadsUrl, $needsDownloadsPage ? 'primary' : 'secondary', '4px 0 8px');
 
-        return $out.'<p style="margin:0 0 22px;font-size:12px;line-height:18px;color:#5E5679">'.e(__('delivery.mail.link_valid', ['days' => (int) setting('delivery.order_link_days', 30)])).'</p>';
+        return $out.'<p style="margin:0 0 22px;font-size:12px;line-height:18px;color:#4A5A75">'.e(__('delivery.mail.link_valid', ['days' => (int) setting('delivery.order_link_days', 30)])).'</p>';
     }
 
     /** Smaller Drive button that sits in a product row (block-level, so several stack neatly on phones). */
     protected static function inlineButton(string $text, string $url): string
     {
-        return '<a href="'.e($url).'" target="_blank" style="display:inline-block;margin:6px 6px 4px 0;padding:9px 14px;border-radius:4px;background:#241A66;border:1px solid #241A66;color:#FFFFFF;font-size:14px;line-height:18px;font-weight:600;text-decoration:none">'.e($text).' &rarr;</a>';
+        return '<a href="'.e($url).'" target="_blank" style="display:inline-block;margin:6px 6px 4px 0;padding:9px 14px;border-radius:4px;background:#0A3A7A;border:1px solid #0A3A7A;color:#FFFFFF;font-size:14px;line-height:18px;font-weight:600;text-decoration:none">'.e($text).' &rarr;</a>';
     }
 
     /** Login box: e-mail as username, the default password (while it is still the password) and the sign-in links. */
     public static function credentials(string $email, ?string $password, string $loginUrl, ?string $setPasswordUrl = null, bool $ownPassword = false): string
     {
-        $row = fn (string $label, string $value) => '<tr><td style="padding:4px 12px 4px 0;font-size:13px;line-height:20px;color:#5E5679;white-space:nowrap;vertical-align:top">'.e($label).'</td>'
-            .'<td style="padding:4px 0;font-size:15px;line-height:20px;color:#1B1356;font-weight:600;word-break:break-all">'.$value.'</td></tr>';
+        $row = fn (string $label, string $value) => '<tr><td style="padding:4px 12px 4px 0;font-size:13px;line-height:20px;color:#4A5A75;white-space:nowrap;vertical-align:top">'.e($label).'</td>'
+            .'<td style="padding:4px 0;font-size:15px;line-height:20px;color:#00214F;font-weight:600;word-break:break-all">'.$value.'</td></tr>';
         // One tap/double-click selects the whole value (e-mail clients cannot run a copy button).
-        $copy = fn (string $value, bool $mono = false) => '<span style="display:inline-block;padding:3px 8px;background:#F6F3FB;border:1px dashed #CDBFE0;border-radius:3px;user-select:all;-webkit-user-select:all;-moz-user-select:all'
+        $copy = fn (string $value, bool $mono = false) => '<span style="display:inline-block;padding:3px 8px;background:#F2F6FB;border:1px dashed #C3D2E6;border-radius:3px;user-select:all;-webkit-user-select:all;-moz-user-select:all'
             .($mono ? ';font-family:Consolas,Menlo,monospace;letter-spacing:.04em' : '').'">'.$value.'</span>';
         $inner = static::label(__('mail.login.title'))
             .'<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 12px">'
@@ -338,13 +338,13 @@ class BrandedMail
             .($password ? $row(__('mail.login.password'), $copy(e($password), true)) : '')
             .($ownPassword ? $row(__('mail.login.password_label'), e(__('mail.login.own_password'))) : '')
             .'</table>'
-            .'<p style="margin:0 0 12px;font-size:13px;line-height:20px;color:#5E5679">'.e(match (true) {
+            .'<p style="margin:0 0 12px;font-size:13px;line-height:20px;color:#4A5A75">'.e(match (true) {
                 (bool) $password => __('mail.login.note').' '.__('mail.login.copy_hint'),
                 $ownPassword => __('mail.login.note_own'),
                 default => __('mail.login.note_no_password'),
             }).'</p>'
-            .'<a href="'.e($loginUrl).'" target="_blank" style="display:inline-block;margin:0 8px 6px 0;padding:9px 16px;border-radius:4px;background:#771095;border:1px solid #771095;color:#FFFFFF;font-size:14px;line-height:18px;font-weight:600;text-decoration:none">'.e(__('mail.login.sign_in')).'</a>'
-            .($setPasswordUrl ? '<a href="'.e($setPasswordUrl).'" target="_blank" style="display:inline-block;margin:0 0 6px;padding:9px 16px;border-radius:4px;background:#FFFFFF;border:1px solid #CDBFE0;color:#1B1356;font-size:14px;line-height:18px;font-weight:600;text-decoration:none">'.e(__($ownPassword ? 'mail.login.change_password' : 'mail.login.set_password')).'</a>' : '');
+            .'<a href="'.e($loginUrl).'" target="_blank" style="display:inline-block;margin:0 8px 6px 0;padding:9px 16px;border-radius:4px;background:#B84300;border:1px solid #B84300;color:#FFFFFF;font-size:14px;line-height:18px;font-weight:600;text-decoration:none">'.e(__('mail.login.sign_in')).'</a>'
+            .($setPasswordUrl ? '<a href="'.e($setPasswordUrl).'" target="_blank" style="display:inline-block;margin:0 0 6px;padding:9px 16px;border-radius:4px;background:#FFFFFF;border:1px solid #C3D2E6;color:#00214F;font-size:14px;line-height:18px;font-weight:600;text-decoration:none">'.e(__($ownPassword ? 'mail.login.change_password' : 'mail.login.set_password')).'</a>' : '');
 
         return static::panel($inner, 'creds');
     }

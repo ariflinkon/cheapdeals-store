@@ -2,7 +2,7 @@
 @php($cols = max(2, min(4, (int) ($block['columns'] ?? 3))))
 <section id="{{ $id }}" class="blk blk-feat">
     <div class="wrap">
-        @if (! empty($block['heading']))<h2 class="c">{{ $block['heading'] }}</h2>@endif
+        @if (! empty($block['heading']))<h2>{{ $block['heading'] }}</h2>@endif
         <div class="fgrid" style="--cols:{{ $cols }}">
             @foreach ($block['items'] as $item)
                 <div>

@@ -76,7 +76,7 @@ class StoreUpdateTest extends TestCase
         $this->assertSame('ratio-4-3', $square->ratioClass());
         $this->assertSame([800, 600], $square->imageSize(800));
 
-        $square->forceFill(['image_ratio' => '1:1'])->save(); // unknown values fall back to the default
+        $square->forceFill(['image_ratio' => '9:9'])->save(); // unknown values fall back to the default
         $this->assertSame('10:7', $square->fresh()->imageRatio());
 
         $this->get(route('shop'))->assertOk()->assertSee('ratio-10-7', false);

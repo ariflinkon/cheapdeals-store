@@ -52,8 +52,8 @@ class Product extends Model
         'image_ratio' => '10:7',
     ];
 
-    /** Image shapes staff can pick per product (storefront class ratio-10-7 / ratio-4-3). */
-    public const IMAGE_RATIOS = ['10:7' => [1000, 700], '4:3' => [1000, 750]];
+    /** Image shapes staff can pick per product (storefront class ratio-10-7 / ratio-4-3 / ratio-1-1). */
+    public const IMAGE_RATIOS = ['10:7' => [1000, 700], '4:3' => [1000, 750], '1:1' => [1000, 1000]];
 
     protected function casts(): array
     {
@@ -272,6 +272,19 @@ class Product extends Model
     public function ratioClass(): string
     {
         return 'ratio-'.str_replace(':', '-', $this->imageRatio());
+    }
+
+    /**
+     * Headline and text of the product page for an ad: links carry ?h=name (or utm_content=name), so the page opens
+     * with the same words as the ad. Set in meta.hooks; null shows the normal introduction.
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    public function hook(mixed $name): ?array
+    {
+        $hook = is_string($name) ? ($this->meta['hooks'][strtolower($name)] ?? null) : null;
+
+        return is_array($hook) && count($hook) === 2 ? $hook : null;
     }
 
     /** Image width × height for a given width, in the product's ratio (for width/height attributes). */

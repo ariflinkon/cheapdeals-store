@@ -83,7 +83,7 @@ class EmailTemplatesAndOrderMailTest extends TestCase
 
         $this->assertStringContainsString('স্বাগতম {customer_name}', $out); // Bangla stays UTF-8, placeholder untouched
         $this->assertStringContainsString('href="{downloads_url}"', $out);
-        $this->assertStringContainsString('background:#771095', $out);
+        $this->assertStringContainsString('background:#B84300', $out);
         $this->assertStringContainsString('color:red', $out);
         foreach (['<script', '<iframe', 'onclick', 'javascript:', 'class=', '<style'] as $bad) {
             $this->assertStringNotContainsString($bad, $out);
@@ -179,8 +179,8 @@ class EmailTemplatesAndOrderMailTest extends TestCase
     public function test_layout_styles_store_default_and_per_template_override(): void
     {
         $order = $this->guestCheckout();
-        $marks = ['classic' => 'border-top:3px solid #771095', 'banner' => 'cheapdeals-logo-email-white.png', 'minimal' => 'max-width:560px', 'receipt' => '2px dashed #E4DCEF', 'colored' => 'background:#771095', 'midnight' => 'background:#1B1356', 'lavender' => 'max-width:600px;background:#F6F3FB', 'framed' => 'border:2px solid #1B1356', 'stripe' => 'width:6px;background:#771095',
-            'spotlight' => 'height:3px;line-height:3px', 'headline' => 'font-size:24px;line-height:32px', 'edge' => 'padding:26px 16px 20px;border-bottom:4px solid #771095'];
+        $marks = ['classic' => 'border-top:3px solid #B84300', 'banner' => 'cheapdeals-logo-email-white.png', 'minimal' => 'max-width:560px', 'receipt' => '2px dashed #D3DEEC', 'colored' => 'background:#B84300', 'midnight' => 'background:#00214F', 'lavender' => 'max-width:600px;background:#F2F6FB', 'framed' => 'border:2px solid #00214F', 'stripe' => 'width:6px;background:#B84300',
+            'spotlight' => 'height:3px;line-height:3px', 'headline' => 'font-size:24px;line-height:32px', 'edge' => 'padding:26px 16px 20px;border-bottom:4px solid #B84300'];
         foreach ($marks as $style => $mark) {
             app(Settings::class)->set('mail.template_style', $style);
             $html = BrandedMail::render((new OrderCancelled($order))->toMail(new AnonymousNotifiable));
@@ -191,7 +191,7 @@ class EmailTemplatesAndOrderMailTest extends TestCase
         app(Settings::class)->set('mail.template_style', 'classic');
         EmailTemplate::create(['key' => 'order_cancelled', 'style' => 'receipt', 'subject' => ['bn' => 'বাতিল', 'en' => 'Cancelled']]);
         $html = $this->sentHtml(fn () => Notification::route('mail', 'karim@example.com')->notifyNow(new OrderCancelled($order)));
-        $this->assertStringContainsString('2px dashed #E4DCEF', $html);
+        $this->assertStringContainsString('2px dashed #D3DEEC', $html);
         $this->assertSame('classic', BrandedMail::style('nope'));
 
         // Centred: the body and the button tables are centred.
@@ -208,7 +208,7 @@ class EmailTemplatesAndOrderMailTest extends TestCase
         $html = BrandedMail::render((new OrderFailed($order))->toMail(new AnonymousNotifiable));
         $this->assertStringContainsString('background:#17114A', $html);
         $this->assertStringContainsString('cheapdeals-logo-email-white.png', $html);
-        $this->assertStringNotContainsString('color:#1B1356', $html);
+        $this->assertStringNotContainsString('color:#00214F', $html);
         $this->assertStringContainsString(route('shop'), $html);
     }
 
@@ -218,7 +218,7 @@ class EmailTemplatesAndOrderMailTest extends TestCase
         $html = BrandedMail::render((new NewOrderAlert($order, ['mail']))->toMail(new AnonymousNotifiable));
         $this->assertStringContainsString($order->number, $html);
         $this->assertStringContainsString('karim@example.com', $html);
-        $this->assertStringContainsString('border-top:3px solid #771095', $html);
+        $this->assertStringContainsString('border-top:3px solid #B84300', $html);
     }
 
     public function test_thank_you_page_sets_the_password_inline(): void

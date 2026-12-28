@@ -20,7 +20,7 @@ class Storefront
 {
     public const CACHE_KEYS = ['storefront.nav', 'storefront.home', 'storefront.stats'];
 
-    /** Icons in public/store/icons.svg (Lucide line icons; brand marks are solid). */
+    /** Icons in public/store/icons.svg (Phosphor duotone; brand marks are solid). */
     public const ICONS = [
         'search', 'cart', 'heart', 'user', 'down', 'right', 'left', 'arrow', 'globe', 'course', 'soft', 'book', 'pdf', 'tpl',
         'xls', 'ai', 'lang', 'cap', 'build', 'mail', 'lock', 'shield', 'seal', 'dl', 'key', 'clock', 'inf', 'cert', 'head',
@@ -30,7 +30,7 @@ class Storefront
         'paint', 'video', 'list', 'sparkle', 'cube', 'scales', 'pen', 'clip', 'percent', 'info', 'warn', 'minus', 'plus', 'starf', 'sun', 'moon', 'li', 'xx',
         'unlock', 'file', 'image', 'zip', 'trash', 'link', 'history', 'sliders', 'wand', 'phone', 'layers', 'folder', 'wrench', 'hammer',
         'calendar', 'crown', 'scroll', 'printer', 'refresh', 'wallet',
-        // Tool icons (Lucide): calculators, finance, documents, engineering, land, legal, AI, charts, codes, time …
+        // Tool icons: calculators, finance, documents, engineering, land, legal, AI, charts, codes, time …
         'bank', 'taxdoc', 'cash', 'exchange', 'dollar', 'piggy', 'handcoins', 'calculator', 'doc', 'sheet', 'word', 'table', 'filechart', 'filesearch',
         'sign', 'hardhat', 'construction', 'drafting', 'compass', 'land', 'measure', 'brick', 'house', 'building', 'factory', 'stamp', 'signature', 'gavel',
         'handshake', 'bot', 'brain', 'sparkles', 'barchart', 'piechart', 'trend', 'linechart', 'qr', 'barcode', 'scan', 'convert', 'code', 'database',
@@ -275,7 +275,8 @@ class Storefront
             $nav = self::nav();
             $steps = [];
             foreach (array_slice($nav['categories'], 0, 5) as $cat) {
-                $lead = collect($cat['products'])->firstWhere('path') ?? $cat['products'][0] ?? null;
+                $fresh = collect($cat['products'])->whereNotIn('slug', array_column(array_column($steps, 'product'), 'slug'));
+                $lead = $fresh->firstWhere('path') ?? $fresh->first();
                 if ($lead) {
                     $steps[] = ['category' => $cat, 'product' => $lead];
                 }

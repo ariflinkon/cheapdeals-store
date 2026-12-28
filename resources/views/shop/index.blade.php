@@ -82,37 +82,13 @@
 <section class="band shop">
     <div class="wrap">
         @if ($picks->isNotEmpty())
-            <div class="pickh">
+            <div class="picks">
                 <h2>{{ __('store.shop.picks') }}</h2>
-                <span class="muted">{{ __('store.shop.picks_note') }}</span>
-            </div>
-            <div class="pick">
-                @foreach ($picks as $i => $p)
-                    @php($pc = $p->categories->first())
-                    <article @class(['pk', 'top' => ! $i])>
-                        @unless ($i)<span class="tag">{{ __('store.shop.best') }}</span>@endunless
-                        <span class="rk">{{ bn_digits($i + 1) }}</span>
-                        <a href="{{ $p->url() }}" tabindex="-1" aria-hidden="true">@include('partials.store.thumb', ['src' => Storefront::image($p, 240), 'type' => $p->type, 'w' => 120])</a>
-                        <div>
-                            <span class="pcat"><x-ico n="{{ Storefront::categoryIcon($pc) }}"/>{{ $pc ? t($pc->name) : Storefront::typeLabel($p) }}</span>
-                            <h3><a href="{{ $p->url() }}">{{ t($p->name) }}</a></h3>
-                            @php($showSold = $p->sales_count && $p->shouldShowSalesCount())
-                            @if ($p->rating_count || $showSold)
-                                <div class="prt">
-                                    @if ($p->rating_count)@include('partials.store.stars', ['rating' => $p->rating_avg])<b>{{ bn_digits(number_format($p->rating_avg, 1)) }}</b>@endif
-                                    @if ($showSold)<span>{{ $p->rating_count ? '· ' : '' }}{{ __('store.sold', ['count' => Storefront::num($p->sales_count)]) }}</span>@endif
-                                </div>
-                            @endif
-                            <ul>
-                                <li><x-ico n="check"/>{{ __('store.product.includes.email') }}</li>
-                                <li><x-ico n="check"/>{{ $p->access_type === 'limited' && $p->access_days ? __('store.product.includes.limited', ['days' => bn_digits($p->access_days)]) : __('store.product.includes.access') }}</li>
-                            </ul>
-                        </div>
-                        <div class="pr">
-                            <div><b>{{ $p->price() > 0 ? money($p->price()) : __('store.free') }}</b>@if ($p->isOnSale()) <s>{{ money($p->regular_price) }}</s>@endif</div>
-                            <a class="btn sm" href="{{ $p->url() }}">{{ __('store.details') }}</a>
-                        </div>
-                    </article>
+                @foreach ($picks as $p)
+                    <a class="t3" href="{{ $p->url() }}">
+                        @include('partials.store.thumb', ['src' => Storefront::image($p, 240), 'type' => $p->type, 'w' => 120])
+                        <span class="t3b"><b>{{ t($p->name) }}</b>@include('partials.store.price', ['now' => $p->price(), 'was' => $p->isOnSale() ? $p->regular_price : null])</span>
+                    </a>
                 @endforeach
             </div>
         @endif

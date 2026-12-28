@@ -143,7 +143,7 @@ class LoginDetailsAndMarketingDesignTest extends TestCase
             ->assertHasNoActionErrors();
         $template = MessageTemplate::query()->where('name', 'Eid')->sole();
         $this->assertTrue($template->html_mode);
-        $this->assertStringContainsString('background:#771095', $template->compiled['bn']);
+        $this->assertStringContainsString('background:#B84300', $template->compiled['bn']);
 
         $get = fn ($key) => data_get(['style' => 'colored', 'html_mode' => true, 'subject' => ['bn' => 'ঈদ'], 'html' => ['bn' => '<p>ঈদ মোবারক</p>']], $key);
         $this->assertStringContainsString('ঈদ মোবারক', html_entity_decode((string) MessageTemplateResource::preview($get, 'bn')));

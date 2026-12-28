@@ -66,6 +66,7 @@ return [
         'pending_title' => 'Waiting for your payment',
         'pending_text' => 'If you have already paid, this page updates in a few seconds.',
         'failed_title' => 'Payment not completed',
+        'failed_text' => 'If no money was taken, try again with the button below. If it was, tell support your order number.',
         'on_hold_title' => 'We are checking your payment',
         'on_hold_text' => 'Our team will confirm your order shortly.',
         'cancelled_title' => 'This order was cancelled',

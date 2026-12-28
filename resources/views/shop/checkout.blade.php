@@ -103,7 +103,7 @@
             </form>
 
             @unless ($tpl === 'minimal_single')
-                <aside class="sum">
+                <aside class="sum" aria-label="{{ __('store.flow.summary') }}">
                     <h3>{{ __('store.flow.summary') }}</h3>
                     @include('shop.partials.checkout-summary')
                 </aside>

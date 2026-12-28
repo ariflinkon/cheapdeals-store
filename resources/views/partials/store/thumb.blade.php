@@ -1,5 +1,5 @@
 {{-- Product image or the branded placeholder. Expects $src (url|null), $type (product type), optional $w (display width), $alt, $class, $eager,
-     $ratio ("10:7" | "4:3": product image shape; sets the height attribute and the ratio-* class; square when not given). --}}
+     $ratio ("10:7" | "4:3" | "1:1": product image shape; sets the height attribute and the ratio-* class; square when not given). --}}
 @php
     $w ??= 480;
     $ratio ??= null;

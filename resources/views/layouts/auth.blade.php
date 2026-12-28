@@ -1,4 +1,4 @@
-{{-- Sign-in pages: form on the left, photo panel on the right. Pages set @section('auth_tabs') (login|register|none) and @section('auth_body'). --}}
+{{-- Sign-in pages: form on the left, navy panel on the right. Pages set @section('auth_tabs') (login|register|none) and @section('auth_body'). --}}
 @extends('layouts.app')
 @section('noindex', '1')
 @php($tab = trim($__env->yieldContent('auth_tabs')))
@@ -19,7 +19,6 @@
                 @yield('auth_body')
             </div>
             <div class="aside">
-                <img src="/store/img/photos/auth.webp" alt="" width="900" height="1100" loading="lazy" decoding="async">
                 <h2>{{ __('store.auth.aside_title') }}</h2>
                 <ul>
                     <li><x-ico n="dl"/>{{ __('store.auth.aside_1') }}</li>

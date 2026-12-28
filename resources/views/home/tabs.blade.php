@@ -3,8 +3,7 @@
 @if ($tabs)
     <section class="band">
         <div class="wrap">
-            <h2 class="c">{{ $d['heading'] ?? null ?: __('store.home.tabs_title') }}</h2>
-            <p class="lead c">{{ $d['text'] ?? null ?: __('store.home.tabs_text') }}</p>
+            <div class="sech"><h2>{{ $d['heading'] ?? null ?: __('store.home.tabs_title') }}</h2><p>{{ $d['text'] ?? null ?: __('store.home.tabs_text') }}</p></div>
             <div class="ptabs" role="tablist">
                 @foreach ($tabs as $key => $tab)
                     <button type="button" role="tab" data-tab="{{ $key }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" @class(['on' => $loop->first])><x-ico n="{{ $tab['icon'] }}"/>{{ $tab['label'] }}</button>
@@ -17,7 +16,7 @@
                             <x-product-card :product="$p"/>
                         @endforeach
                     </div>
-                    <div class="c more"><a class="btn out" href="{{ $tab['url'] }}">{{ __('store.home.more') }}<x-ico n="arrow"/></a></div>
+                    <div class="more"><a class="btn out" href="{{ $tab['url'] }}">{{ __('store.home.more') }}<x-ico n="arrow"/></a></div>
                 </div>
             @endforeach
         </div>

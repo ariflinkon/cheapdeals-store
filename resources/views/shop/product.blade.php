@@ -1,4 +1,4 @@
-{{-- Product sales page: review-style layout, sticky buy box, inline checkout (ProductController::show). --}}
+{{-- Product page (ProductController::show): offer, the page-builder sections, then the order form shaped like the logo. --}}
 @extends('layouts.app')
 
 @use('App\Support\Storefront')
@@ -14,7 +14,7 @@
     $isFree = $price <= 0;
     $onSale = $tier ? $price < $regular : $p->isOnSale();
     $fmt = Storefront::moneyFormat();
-    $saleEnds = $onSale && $p->sale_ends_at?->isFuture() && $p->sale_ends_at->diffInDays() < 30 ? $p->sale_ends_at : null;
+    $saleEnds = $onSale && $p->sale_ends_at?->isFuture() && now()->diffInDays($p->sale_ends_at) < 30 ? $p->sale_ends_at : null;
     $preorder = $p->is_preorder && $p->available_at?->isFuture() ? $p->available_at : null;
     $isCourse = $p->isCourse();
     // Phase 14: "coming soon" products cannot be bought yet; pre-orders can. Both may collect a waitlist.
@@ -44,19 +44,17 @@
         ['mail', __('store.product.includes.email')],
     ]));
 
-    $toc = array_filter([
-        'glance' => __('store.product.glance'),
-        'details' => $description !== '' || $blocks ? __('store.product.details') : null,
-        'bundle' => $p->type === 'bundle' && $p->bundleProducts->isNotEmpty() ? __('store.product.bundle') : null,
-        'pass' => $passItems->isNotEmpty() ? __('store.product.pass_includes') : null,
-        'preview' => $video || $gallery->isNotEmpty() || $p->live_preview_url || $sample ? __('store.product.gallery') : null,
-        'reviews' => $showReviews ? __('store.product.reviews') : null,
-        'questions' => feature('product_qa') ? __('store.product.questions') : null,
-        'changelog' => $changes->isNotEmpty() ? __('store.product.changelog') : null,
-        'faq' => __('store.product.faq'),
-        'order' => $comingSoon ? __('store.product.notify_title') : __('store.product.order'),
-    ]);
-    $chips = array_filter([Storefront::typeLabel($p), $access, $preorder ? __('store.product.preorder') : null, $comingSoon ? __('store.product.coming_soon') : null]);
+    // Sections shown only when there is something in them.
+    $has = [
+        'bundle' => $p->type === 'bundle' && $p->bundleProducts->isNotEmpty(),
+        'pass' => $passItems->isNotEmpty(),
+        'preview' => $video || $gallery->isNotEmpty() || $sample,
+        'faq' => ! collect($blocks)->contains('type', 'faq'),
+    ];
+    // Ads open the page with their own headline: ?h=name or utm_content=name (Product::hook).
+    $hook = $p->hook(request('h')) ?? $p->hook(request('utm_content'));
+    $introHtml = (string) str(t($p->short_description))->sanitizeHtml();
+    $cta = $isFree ? __('store.product.get_free') : __('store.product.order_now');
     // Ratings imported from the old shop have a count but no review rows; bars and paging use the real rows.
     $reviewTotal = array_sum($distribution);
 @endphp
@@ -79,13 +77,19 @@
 @endpush
 
 @section('content')
-<section class="ph dots">
-    <div class="wrap prh">
-        <div>
+<section class="offer">
+    <div class="wrap offg">
+        <div class="offp">
+            @include('partials.store.thumb', ['src' => $image, 'type' => $p->type, 'w' => 720, 'eager' => true, 'alt' => $name, 'ratio' => $p->imageRatio()])
+            @if ($p->live_preview_url || $video || $gallery->isNotEmpty())
+                <a class="offv" href="{{ $p->live_preview_url ?: '#preview' }}" @if ($p->live_preview_url) target="_blank" rel="noopener nofollow" @endif><x-ico n="{{ $video ? 'play' : 'eye' }}"/>{{ $p->live_preview_url ? __('store.product.live_preview') : __('store.product.preview') }}</a>
+            @endif
+        </div>
+        <div class="offb">
             <nav class="bc" aria-label="breadcrumb">
                 <a href="{{ route('home') }}">{{ __('store.shop.home') }}</a><x-ico n="right"/>
                 @if ($category)
-                    @if ($category->parent_id && ($parentCat = \App\Support\Storefront::categoryTree()->firstWhere('id', $category->parent_id)))
+                    @if ($category->parent_id && ($parentCat = Storefront::categoryTree()->firstWhere('id', $category->parent_id)))
                         <a href="{{ route('category.show', $parentCat->slug) }}">{{ t($parentCat->name) }}</a><x-ico n="right"/>
                     @endif
                     <a href="{{ route('category.show', $category->slug) }}">{{ t($category->name) }}</a>
@@ -93,70 +97,99 @@
                     <a href="{{ route('shop') }}">{{ __('store.shop.title') }}</a>
                 @endif
             </nav>
-            <div class="chips">@foreach ($chips as $chip)<span>{{ $chip }}</span>@endforeach</div>
             <h1>{{ $name }}</h1>
-            @if ($short = Storefront::excerpt($p->short_description, 260))<p class="sub">{{ $short }}</p>@endif
-            <div class="meta">
-                @if ($showReviews && $p->rating_count)
-                    <a href="#reviews">@include('partials.store.stars', ['rating' => $p->rating_avg])<b>{{ bn_digits(number_format($p->rating_avg, 1)) }}</b> ({{ __('store.product.reviews_count', ['count' => bn_digits($p->rating_count)]) }})</a>
-                @endif
-                @if ($p->sales_count >= 10 && $p->shouldShowSalesCount())
-                    <span><x-ico n="users"/>{{ __($isCourse ? 'store.product.students' : 'store.product.buyers', ['count' => Storefront::num($p->sales_count)]) }}</span>
-                @endif
-                <span><x-ico n="clock"/>{{ __('store.product.updated', ['date' => $date($p->updated_at)]) }}</span>
+            <div @class(['intro', 'has-hook' => $hook])>
+                @if ($hook)<p class="hook"><strong>{{ $hook[0] }}</strong></p><p class="hook">{{ $hook[1] }}</p>@endif
+                {!! $introHtml !!}
             </div>
-        </div>
-        <div class="pv {{ $p->ratioClass() }}">
-            @include('partials.store.thumb', ['src' => $image, 'type' => $p->type, 'w' => 720, 'eager' => true, 'alt' => $name, 'ratio' => $p->imageRatio()])
-            @if ($video || $gallery->isNotEmpty())
-                <a class="pvb" href="#preview"><x-ico n="play"/>{{ __('store.product.preview') }}</a>
+            @if (($showReviews && $p->rating_count) || ($p->sales_count >= 10 && $p->shouldShowSalesCount()))
+                <div class="offm">
+                    @if ($showReviews && $p->rating_count)
+                        <a href="#reviews">@include('partials.store.stars', ['rating' => $p->rating_avg])<b>{{ bn_digits(number_format($p->rating_avg, 1)) }}</b> ({{ __('store.product.reviews_count', ['count' => bn_digits($p->rating_count)]) }})</a>
+                    @endif
+                    @if ($p->sales_count >= 10 && $p->shouldShowSalesCount())
+                        <span><x-ico n="users"/>{{ __($isCourse ? 'store.product.students' : 'store.product.buyers', ['count' => Storefront::num($p->sales_count)]) }}</span>
+                    @endif
+                </div>
+            @endif
+            @if ($comingSoon)
+                <p class="offs"><x-ico n="clock"/>{{ $launch ? __('store.product.launch_on', ['date' => $date($launch)]) : __('store.product.coming_soon') }}</p>
+                @if ($waitlist)<a class="btn xl" href="#order"><x-ico n="bell"/>{{ __('store.product.notify_me') }}</a>@endif
+            @else
+                <div class="offd">
+                    @include('partials.store.price', ['now' => $price, 'was' => $onSale ? $regular : null, 'class' => 'xxl', 'live' => true])
+                    @if ($onSale && ! $tier)<span class="sv">{{ __('store.product.save', ['percent' => bn_digits($p->discountPercent()), 'amount' => money($regular - $price)]) }}</span>@endif
+                </div>
+            @if ($tier)
+                <fieldset class="tiers" data-tiers data-format='@json($fmt)' data-free="{{ __('store.free') }}">
+                    <legend>{{ __('store.product.choose_tier') }}</legend>
+                    @foreach ($tiers as $t)
+                        @php($tp = $t->price())
+                        <label class="tier">
+                            <input type="radio" name="tier" value="{{ $t->id }}" data-price="{{ $tp }}" data-regular="{{ (float) $t->regular_price }}" data-name="{{ t($t->name) }}" @checked($t->id === $tier->id)>
+                            <span class="tn"><b>{{ t($t->name) }}</b>@if ($t->activation_limit)<small>{{ trans_choice('store.product.activations', $t->activation_limit, ['count' => bn_digits($t->activation_limit)]) }}</small>@endif</span>
+                            <span class="tp"><b>{{ $tp > 0 ? money($tp) : __('store.free') }}</b>@if ($tp < (float) $t->regular_price)<s>{{ money($t->regular_price) }}</s>@endif</span>
+                        </label>
+                    @endforeach
+                </fieldset>
+            @endif
+                @if ($saleEnds)
+                    <div class="offc" data-countdown-wrap>
+                        <span>{{ __('store.product.sale_ends') }}</span>
+                        <div class="cd" data-countdown="{{ $saleEnds->toIso8601String() }}" data-bn="{{ $bn ? 1 : 0 }}">
+                            @if (now()->diffInHours($saleEnds) >= 24)<span data-cd="d">00<small>{{ __('store.product.cd_days') }}</small></span>@endif
+                            <span data-cd="h">00<small>{{ __('store.product.cd_hours') }}</small></span>
+                            <span data-cd="m">00<small>{{ __('store.product.cd_minutes') }}</small></span>
+                            @if (now()->diffInHours($saleEnds) < 24)<span data-cd="s">00<small>{{ __('store.product.cd_seconds') }}</small></span>@endif
+                        </div>
+                    </div>
+                @endif
+                @if ($preorder)<p class="offs"><x-ico n="clock"/>{{ __('store.product.preorder_note', ['date' => $date($preorder)]) }}</p>@endif
+                <div class="offa">
+                    <a class="btn xl" href="#order">{{ $cta }}</a>
+                    <form method="post" action="{{ route('cart.add', $p->id) }}" data-cart>@csrf
+                        @if ($tier)<input type="hidden" name="variant" value="{{ $tier->id }}" data-variant-input>@endif
+                        <button class="btn out xl" type="submit"><x-ico n="cart"/>{{ __('store.add_to_cart') }}</button>
+                    </form>
+                    @if (feature('wishlist'))
+                        <form method="post" action="{{ route('wishlist.toggle', $p->id) }}" data-wish class="wshb">@csrf
+                            <button type="submit" @class(['btn out xl', 'on' => $wishlisted]) aria-pressed="{{ $wishlisted ? 'true' : 'false' }}" aria-label="{{ $wishlisted ? __('store.wishlist_remove') : __('store.wishlist_add') }}" title="{{ $wishlisted ? __('store.wishlist_remove') : __('store.wishlist_add') }}"><x-ico n="heart"/></button>
+                        </form>
+                    @endif
+                </div>
+                @if ($waitlist)
+                    <details class="wlmini">
+                        <summary><x-ico n="bell"/>{{ __('store.product.notify_release') }}</summary>
+                        @include('partials.store.waitlist-form', ['big' => false])
+                    </details>
+                @endif
             @endif
         </div>
     </div>
+    <div class="wrap">
+        <ul class="offi">@foreach ($includes as [$icon, $text])<li><x-ico n="{{ $icon }}"/>{{ $text }}</li>@endforeach</ul>
+    </div>
 </section>
 
-<div class="band prband">
-    <div class="wrap prl">
-        <nav class="toc" aria-label="{{ __('store.product.on_page') }}">
-            <b>{{ __('store.product.on_page') }}</b>
-            @foreach ($toc as $id => $label)
-                <a href="#{{ $id }}" @class(['on' => $loop->first])>{{ $label }}</a>
-            @endforeach
-        </nav>
+{{-- Sections built in the admin (Products → Page sections), full width --}}
+@if ($blocks)
+    <div class="pland" id="details">
+        @foreach ($blocks as $b)
+            @includeIf('blocks.'.$b['type'], ['block' => $b['data'], 'id' => $b['id'], 'context' => $p])
+        @endforeach
+    </div>
+@endif
 
-        <div class="pbody">
-            {{-- At a glance --}}
-            <section id="glance">
-                <h2>{{ __('store.product.glance') }}</h2>
-                <div class="facts">
-                    <div><x-ico n="{{ Storefront::typeIcon($p) }}" class="two"/><span><small>{{ __('store.product.fact_type') }}</small><b>{{ Storefront::typeLabel($p) }}</b></span></div>
-                    @if ($files->count())
-                        <div><x-ico n="dl" class="two"/><span><small>{{ __('store.product.fact_files') }}</small><b>{{ bn_digits($files->count()) }}</b></span></div>
-                    @endif
-                    <div><x-ico n="inf" class="two"/><span><small>{{ __('store.product.fact_access') }}</small><b>{{ $access }}</b></span></div>
-                    <div><x-ico n="mail" class="two"/><span><small>{{ __('store.product.fact_delivery') }}</small><b>{{ __('store.product.by_email') }}</b></span></div>
-                </div>
-                @if ($preorder)
-                    <div class="alert info"><x-ico n="clock"/>{{ __('store.product.preorder_note', ['date' => $date($preorder)]) }}</div>
-                @endif
-            </section>
-
-            {{-- Description and landing sections built in the admin --}}
-            @if ($description !== '' || $blocks)
-                <section id="details">
+<div class="band pbody">
+    <div class="wrap">
+            @if ($description !== '')
+                <section @unless ($blocks) id="details" @endunless>
                     <h2>{{ __('store.product.details') }}</h2>
-                    @if ($description !== '')<div @class(['prose' => ! ($p->meta['description_is_html'] ?? false), 'dhtml' => $p->meta['description_is_html'] ?? false])>{!! $description !!}</div>@endif
-                    @if ($blocks)
-                        <div class="pblocks">
-                            @foreach ($blocks as $b)
-                                @includeIf('blocks.'.$b['type'], ['block' => $b['data'], 'id' => $b['id'], 'context' => $p])
-                            @endforeach
-                        </div>
-                    @endif
+                    <div @class(['prose' => ! ($p->meta['description_is_html'] ?? false), 'dhtml' => $p->meta['description_is_html'] ?? false])>{!! $description !!}</div>
                 </section>
             @endif
 
-            @if (isset($toc['bundle']))
+            @if ($has['bundle'])
                 <section id="bundle">
                     <h2>{{ __('store.product.bundle') }}</h2>
                     @php($worth = $p->bundleProducts->sum(fn ($b) => $b->price()))
@@ -173,7 +206,7 @@
                 </section>
             @endif
 
-            @if (isset($toc['pass']))
+            @if ($has['pass'])
                 <section id="pass">
                     <h2>{{ __('store.product.pass_includes') }}</h2>
                     <p class="muted">{{ __('store.product.pass_note') }}</p>
@@ -190,7 +223,7 @@
             @endif
 
 
-            @if (isset($toc['preview']))
+            @if ($has['preview'])
                 <section id="preview">
                     <h2>{{ __('store.product.gallery') }}</h2>
                     @if ($video)
@@ -211,17 +244,126 @@
                             @endforeach
                         </div>
                     @endif
-                    @if ($p->live_preview_url || $sample)
+                    @if ($sample)
                         <div class="row mt-s">
-                            @if ($p->live_preview_url)<a class="btn out sm" href="{{ $p->live_preview_url }}" target="_blank" rel="noopener nofollow"><x-ico n="eye"/>{{ __('store.product.live_preview') }}</a>@endif
                             @if ($sample)<a class="btn out sm" href="{{ $sample }}" target="_blank" rel="noopener"><x-ico n="pdf"/>{{ __('store.product.sample') }}</a>@endif
                         </div>
                     @endif
                 </section>
             @endif
 
+            {{-- Inline checkout: this product only, same rules as the checkout page --}}
+            @if ($comingSoon)
+            <section id="order" class="wl">
+                <div class="wlbox">
+                    <span class="wlic"><x-ico n="bell" class="two"/></span>
+                    <div>
+                        <h2>{{ __('store.product.notify_title') }}</h2>
+                        <p class="muted">{{ $launch ? __('store.product.launch_on', ['date' => $date($launch)]) : __('store.product.notify_text') }}</p>
+                    </div>
+                </div>
+                @if ($waitlist)
+                    @include('partials.store.waitlist-form', ['big' => true])
+                @else
+                    <p class="muted">{{ __('store.product.notify_closed') }}</p>
+                @endif
+            </section>
+            @else
+            <section id="order">
+                @php($lay = \App\Support\CheckoutLayout::for($p))
+                @php($blk = fn (string $b) => '--od:'.$lay['od'][$b].';--om:'.$lay['om'][$b])
+                <h2>{{ __('store.product.order_title') }}</h2>
+                <p class="muted">{{ __('store.product.order_text') }}</p>
+                <form @class(['ic-co', 'two' => $lay['two']]) method="post" action="{{ route('checkout.express', $p->id) }}" data-once data-capture="{{ route('checkout.capture') }}" @if ($lay['mobile'] === $lay['desktop']) data-same @endif>
+                    @csrf
+                    <input type="hidden" name="checkout_token" value="{{ $checkoutToken }}">
+                    @if ($tier)<input type="hidden" name="variant" value="{{ $tier->id }}" data-variant-input>@endif
+                    @if ($errors->any() && ! $errors->has('rating'))
+                        <div class="alert err-box">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
+                    @endif
+                    @foreach (['ic-main' => array_diff($lay['desktop'], $lay['side']), 'ic-side' => $lay['side']] as $wrap => $blocks)
+                        @continue(! $blocks)
+                        <div class="{{ $wrap }}">
+                            @foreach ($blocks as $b)
+                                @switch($b)
+                                    @case('fields')
+                                        <div class="ofb" style="{{ $blk($b) }}">
+                                            <div class="fld"><label class="l" for="co-name">{{ __('store.product.your_name') }} <i>*</i></label><input class="f" id="co-name" name="name" required maxlength="120" autocomplete="name" value="{{ old('name', $user?->name) }}"></div>
+                                            <div class="fld"><label class="l" for="co-email">{{ __('checkout.email') }} <i>*</i></label><input class="f" id="co-email" type="email" name="email" required maxlength="191" autocomplete="email" placeholder="{{ __('store.product.email_note') }}" value="{{ old('email', $userEmail) }}" @if ($user) readonly @endif></div>
+                                            @include('partials.store.checkout-fields', ['prefix' => 'ic', 'compact' => true, 'except' => ['note']])
+                                        </div>
+                                        @break
+                                    @case('note')
+                                        <div class="ofb" style="{{ $blk($b) }}">@include('partials.store.checkout-fields', ['prefix' => 'ic', 'only' => ['note']])</div>
+                                        @break
+                                    @case('offers')
+                                        @if ($bumps->isNotEmpty() || $together->isNotEmpty())
+                                            <div class="ofb" style="{{ $blk($b) }}">@include('shop.partials.offers')</div>
+                                        @endif
+                                        @break
+                                    @case('consent')
+                                        <div class="ofb" style="{{ $blk($b) }}">
+                                            <label class="ck sm"><input type="checkbox" name="marketing_consent" value="1" @checked(old('marketing_consent'))>{{ __('checkout.marketing_consent') }}</label>
+                                            @if ($terms = setting('checkout.terms_page_url'))
+                                                <label class="ck sm"><input type="checkbox" name="terms" value="1" required><a href="{{ $terms }}" target="_blank" rel="noopener">{{ __('checkout.terms') }}</a></label>
+                                            @endif
+                                            <div class="capt">{{ captcha('checkout') }}</div>
+                                            @error('captcha')<p class="err small">{{ $message }}</p>@enderror
+                                        </div>
+                                        @break
+                                    @case('product')
+                                        <div class="ofb li" style="{{ $blk($b) }}">
+                                            @include('partials.store.thumb', ['src' => Storefront::image($p, 96), 'type' => $p->type, 'w' => 56])
+                                            <span><b>{{ $name }}</b><small>@if ($tier)<span data-tier-name>{{ t($tier->name) }}</span> · @endif{{ $access }}</small></span>
+                                            <b class="num" data-tier-price>{{ $isFree ? __('store.free') : money($price) }}</b>
+                                        </div>
+                                        @break
+                                    @case('pay')
+                                        @php($pay = \App\Support\CheckoutLayout::paymentBanner())
+                                        <div class="ofb paycard" style="{{ $blk($b) }}">
+                                            <span class="payimg"><img class="paywith" src="{{ $pay['image'] }}" width="1600" height="276" alt="{{ $pay['text'] ?: 'bKash, Nagad, Rocket, Visa, Mastercard' }}" loading="lazy"></span>
+                                            @if ($pay['text'])<span class="paytxt"><x-ico n="shield"/>{{ $pay['text'] }}</span>@endif
+                                        </div>
+                                        @break
+                                    @case('total')
+                                        <div class="ofb tot" style="{{ $blk($b) }}"><div class="gt"><span>{{ __('store.product.total') }}</span><span class="num" data-total-text data-total="{{ $price }}" data-format='@json($fmt)'>{{ $isFree ? __('store.free') : money($price) }}</span></div></div>
+                                        @break
+                                    @case('button')
+                                        <div class="ofb" style="{{ $blk($b) }}">
+                                            <button class="btn wide xl" type="submit">
+                                                @if ($isFree && $bumps->isEmpty() && $together->isEmpty())
+                                                    {{ __('store.product.get_free') }}
+                                                @else
+                                                    <span>{{ __('store.product.pay', ['amount' => '']) }}</span><span data-total-text>{{ money($price) }}</span>
+                                                @endif
+                                            </button>
+                                            <div class="secure"><x-ico n="shield"/>{{ __('store.product.secure') }}</div>
+                                            @guest('web')<p class="muted small">{{ __('checkout.have_account') }} <a class="lk" href="{{ route('login') }}">{{ __('store.login') }}</a></p>@endguest
+                                        </div>
+                                        @break
+                                @endswitch
+                            @endforeach
+                        </div>
+                    @endforeach
+                </form>
+            </section>
+            @endif
+
+            @include('partials.store.recent-orders', ['orders' => $recentOrders ?? []])
+
+            @if ($has['faq'])
+                <section id="faq">
+                    <h2>{{ __('store.product.faq') }}</h2>
+                    @foreach (__('store.product.faqs') as $faq)
+                        <details class="q" @if ($loop->first) open @endif><summary>{{ $faq['q'] }}<x-ico n="down"/></summary><p>{{ $faq['a'] }}</p></details>
+                    @endforeach
+                </section>
+            @endif
+
             {{-- Reviews: summary + first five rendered here; filters and "more" come from the JSON endpoint --}}
             @if ($showReviews)
+                {{-- An empty review box says nothing to a visitor who cannot fill it, so it waits for the first review. --}}
+                @if ($p->rating_count || $reviewTotal || $reviewBlock === null)
                 <section id="reviews" data-reviews="{{ route('reviews.index', $p->slug) }}">
                     <h2>{{ __('store.product.reviews') }}</h2>
                     @if ($p->rating_count)
@@ -290,6 +432,7 @@
                         @endif
                     </div>
                 </section>
+                @endif
             @endif
 
             @if (feature('product_qa'))
@@ -328,112 +471,6 @@
                 </section>
             @endif
 
-            <section id="faq">
-                <h2>{{ __('store.product.faq') }}</h2>
-                @foreach (__('store.product.faqs') as $faq)
-                    <details class="q" @if ($loop->first) open @endif><summary>{{ $faq['q'] }}<x-ico n="down"/></summary><p>{{ $faq['a'] }}</p></details>
-                @endforeach
-            </section>
-
-            {{-- Inline checkout: this product only, same rules as the checkout page --}}
-            @if ($comingSoon)
-            <section id="order" class="wl">
-                <div class="wlbox">
-                    <span class="wlic"><x-ico n="bell" class="two"/></span>
-                    <div>
-                        <h2>{{ __('store.product.notify_title') }}</h2>
-                        <p class="muted">{{ $launch ? __('store.product.launch_on', ['date' => $date($launch)]) : __('store.product.notify_text') }}</p>
-                    </div>
-                </div>
-                @if ($waitlist)
-                    @include('partials.store.waitlist-form', ['big' => true])
-                @else
-                    <p class="muted">{{ __('store.product.notify_closed') }}</p>
-                @endif
-            </section>
-            @else
-            <section id="order">
-                @php($lay = \App\Support\CheckoutLayout::for($p))
-                @php($blk = fn (string $b) => '--od:'.$lay['od'][$b].';--om:'.$lay['om'][$b])
-                <h2>{{ __('store.product.order') }}</h2>
-                <form @class(['ic-co', 'two' => $lay['two']]) method="post" action="{{ route('checkout.express', $p->id) }}" data-once data-capture="{{ route('checkout.capture') }}">
-                    @csrf
-                    <input type="hidden" name="checkout_token" value="{{ $checkoutToken }}">
-                    @if ($tier)<input type="hidden" name="variant" value="{{ $tier->id }}" data-variant-input>@endif
-                    @if ($errors->any() && ! $errors->has('rating'))
-                        <div class="alert err-box">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
-                    @endif
-                    @foreach (['ic-main' => array_diff($lay['desktop'], $lay['side']), 'ic-side' => $lay['side']] as $wrap => $blocks)
-                        @continue(! $blocks)
-                        <div class="{{ $wrap }}">
-                            @foreach ($blocks as $b)
-                                @switch($b)
-                                    @case('fields')
-                                        <div class="ofb" style="{{ $blk($b) }}">
-                                            <div class="fld"><label class="l" for="co-name">{{ __('store.product.your_name') }} <i>*</i></label><input class="f" id="co-name" name="name" required maxlength="120" autocomplete="name" value="{{ old('name', $user?->name) }}"></div>
-                                            <div class="fld"><label class="l" for="co-email">{{ __('checkout.email') }} <i>*</i></label><input class="f" id="co-email" type="email" name="email" required maxlength="191" autocomplete="email" placeholder="{{ __('store.product.email_note') }}" value="{{ old('email', $userEmail) }}" @if ($user) readonly @endif></div>
-                                            @include('partials.store.checkout-fields', ['prefix' => 'ic', 'compact' => true, 'except' => ['note']])
-                                        </div>
-                                        @break
-                                    @case('note')
-                                        <div class="ofb" style="{{ $blk($b) }}">@include('partials.store.checkout-fields', ['prefix' => 'ic', 'only' => ['note']])</div>
-                                        @break
-                                    @case('offers')
-                                        @if ($bumps->isNotEmpty() || $together->isNotEmpty())
-                                            <div class="ofb" style="{{ $blk($b) }}">@include('shop.partials.offers')</div>
-                                        @endif
-                                        @break
-                                    @case('consent')
-                                        <div class="ofb" style="{{ $blk($b) }}">
-                                            <label class="ck sm"><input type="checkbox" name="marketing_consent" value="1" @checked(old('marketing_consent'))>{{ __('checkout.marketing_consent') }}</label>
-                                            @if ($terms = setting('checkout.terms_page_url'))
-                                                <label class="ck sm"><input type="checkbox" name="terms" value="1" required><a href="{{ $terms }}" target="_blank" rel="noopener">{{ __('checkout.terms') }}</a></label>
-                                            @endif
-                                            <div class="capt">{{ captcha('checkout') }}</div>
-                                            @error('captcha')<p class="err small">{{ $message }}</p>@enderror
-                                        </div>
-                                        @break
-                                    @case('product')
-                                        <div class="ofb li" style="{{ $blk($b) }}">
-                                            @include('partials.store.thumb', ['src' => Storefront::image($p, 96), 'type' => $p->type, 'w' => 56])
-                                            <span><b>{{ $name }}</b><small>@if ($tier)<span data-tier-name>{{ t($tier->name) }}</span> · @endif{{ $access }}</small></span>
-                                            <b class="num" data-tier-price>{{ $isFree ? __('store.free') : money($price) }}</b>
-                                        </div>
-                                        @break
-                                    @case('pay')
-                                        @php($pay = \App\Support\CheckoutLayout::paymentBanner())
-                                        <div class="ofb paycard" style="{{ $blk($b) }}">
-                                            <span class="payimg"><img class="paywith" src="{{ $pay['image'] }}" width="1600" height="276" alt="{{ $pay['text'] ?: 'bKash, Nagad, Rocket, Visa, Mastercard' }}" loading="lazy"></span>
-                                            @if ($pay['text'])<span class="paytxt"><x-ico n="shield"/>{{ $pay['text'] }}</span>@endif
-                                        </div>
-                                        @break
-                                    @case('total')
-                                        <div class="ofb tot" style="{{ $blk($b) }}"><div class="gt"><span>{{ __('store.product.total') }}</span><span class="num" data-total-text data-total="{{ $price }}" data-format='@json($fmt)'>{{ $isFree ? __('store.free') : money($price) }}</span></div></div>
-                                        @break
-                                    @case('button')
-                                        <div class="ofb" style="{{ $blk($b) }}">
-                                            <button class="btn wide xl" type="submit"><x-ico n="lock"/>
-                                                @if ($isFree && $bumps->isEmpty() && $together->isEmpty())
-                                                    {{ __('store.product.get_free') }}
-                                                @else
-                                                    <span>{{ __('store.product.pay', ['amount' => '']) }}</span><span data-total-text>{{ money($price) }}</span>
-                                                @endif
-                                            </button>
-                                            <div class="secure"><x-ico n="shield"/>{{ __('store.product.secure') }}</div>
-                                            @guest('web')<p class="muted small">{{ __('checkout.have_account') }} <a class="lk" href="{{ route('login') }}">{{ __('store.login') }}</a></p>@endguest
-                                        </div>
-                                        @break
-                                @endswitch
-                            @endforeach
-                        </div>
-                    @endforeach
-                </form>
-            </section>
-            @endif
-
-            @include('partials.store.recent-orders', ['orders' => $recentOrders ?? []])
-
-
             @if ($changes->isNotEmpty())
                 <section id="changelog">
                     <h2>{{ __('store.product.changelog') }}</h2>
@@ -451,93 +488,26 @@
             @if ($related->isNotEmpty())
                 <section id="related">
                     <h2>{{ __('store.product.related') }}</h2>
-                    <div class="grid g3">@foreach ($related as $item)<x-product-card :product="$item"/>@endforeach</div>
+                    <div class="grid">@foreach ($related as $item)<x-product-card :product="$item"/>@endforeach</div>
                 </section>
             @endif
             @if ($recent->isNotEmpty())
                 <section>
                     <h2>{{ __('store.product.recent') }}</h2>
-                    <div class="grid g3">@foreach ($recent->take(3) as $item)<x-product-card :product="$item"/>@endforeach</div>
+                    <div class="grid">@foreach ($recent->take(4) as $item)<x-product-card :product="$item"/>@endforeach</div>
                 </section>
             @endif
-        </div>
-
-        {{-- Sticky buy box --}}
-        <aside class="buy">
-            @if ($saleEnds)
-                <div data-countdown-wrap>
-                    <div class="cdl"><x-ico n="clock"/>{{ __('store.product.sale_ends') }}</div>
-                    <div class="cd" data-countdown="{{ $saleEnds->toIso8601String() }}" data-bn="{{ $bn ? 1 : 0 }}">
-                        @if ($saleEnds->diffInHours() >= 24)<span data-cd="d">00<small>{{ __('store.product.cd_days') }}</small></span>@endif
-                        <span data-cd="h">00<small>{{ __('store.product.cd_hours') }}</small></span>
-                        <span data-cd="m">00<small>{{ __('store.product.cd_minutes') }}</small></span>
-                        @if ($saleEnds->diffInHours() < 24)<span data-cd="s">00<small>{{ __('store.product.cd_seconds') }}</small></span>@endif
-                    </div>
-                </div>
-            @endif
-            @unless ($comingSoon)
-            <div class="bp"><b data-tier-price>{{ $isFree ? __('store.free') : money($price) }}</b><s data-tier-was @if (! $onSale) hidden @endif>{{ $onSale ? money($regular) : '' }}</s></div>
-            @if ($onSale && ! $tier)<div class="sv">{{ __('store.product.save', ['percent' => bn_digits($p->discountPercent()), 'amount' => money($regular - $price)]) }}</div>@endif
-            @if ($tier)
-                <fieldset class="tiers" data-tiers data-format='@json($fmt)' data-free="{{ __('store.free') }}">
-                    <legend>{{ __('store.product.choose_tier') }}</legend>
-                    @foreach ($tiers as $t)
-                        @php($tp = $t->price())
-                        <label class="tier">
-                            <input type="radio" name="tier" value="{{ $t->id }}" data-price="{{ $tp }}" data-regular="{{ (float) $t->regular_price }}" data-name="{{ t($t->name) }}" @checked($t->id === $tier->id)>
-                            <span class="tn"><b>{{ t($t->name) }}</b>@if ($t->activation_limit)<small>{{ trans_choice('store.product.activations', $t->activation_limit, ['count' => bn_digits($t->activation_limit)]) }}</small>@endif</span>
-                            <span class="tp"><b>{{ $tp > 0 ? money($tp) : __('store.free') }}</b>@if ($tp < (float) $t->regular_price)<s>{{ money($t->regular_price) }}</s>@endif</span>
-                        </label>
-                    @endforeach
-                </fieldset>
-            @endif
-            @if ($preorder)<div class="pre"><x-ico n="clock"/>{{ __('store.product.available_from', ['date' => $date($preorder)]) }}</div>@endif
-            <ul>
-                @foreach ($includes as [$icon, $text])<li><x-ico n="{{ $icon }}" class="two"/>{{ $text }}</li>@endforeach
-            </ul>
-            @endunless
-            @if ($comingSoon)
-                <div class="pre"><x-ico n="clock"/>{{ $launch ? __('store.product.launch_on', ['date' => $date($launch)]) : __('store.product.coming_soon') }}</div>
-                <ul>
-                    @foreach ($includes as [$icon, $text])<li><x-ico n="{{ $icon }}" class="two"/>{{ $text }}</li>@endforeach
-                </ul>
-                @if ($waitlist)
-                    <a class="btn wide xl" href="#order"><x-ico n="bell"/>{{ __('store.product.notify_me') }}</a>
-                @endif
-            @else
-            <div class="bbtn">
-                <a class="btn wide xl" href="#order">{{ $isFree ? __('store.product.get_free') : __('store.buy_now') }}</a>
-                <div class="row">
-                    <form method="post" action="{{ route('cart.add', $p->id) }}" data-cart>@csrf
-                        @if ($tier)<input type="hidden" name="variant" value="{{ $tier->id }}" data-variant-input>@endif
-                        <button class="btn out wide" type="submit"><x-ico n="cart"/>{{ __('store.add_to_cart') }}</button>
-                    </form>
-                    @if (feature('wishlist'))
-                        <form method="post" action="{{ route('wishlist.toggle', $p->id) }}" data-wish class="wshb">@csrf
-                            <button type="submit" @class(['btn out', 'on' => $wishlisted]) aria-pressed="{{ $wishlisted ? 'true' : 'false' }}" aria-label="{{ $wishlisted ? __('store.wishlist_remove') : __('store.wishlist_add') }}" title="{{ $wishlisted ? __('store.wishlist_remove') : __('store.wishlist_add') }}"><x-ico n="heart"/></button>
-                        </form>
-                    @endif
-                </div>
-            </div>
-            @if ($waitlist)
-                <details class="wlmini">
-                    <summary><x-ico n="bell"/>{{ __('store.product.notify_release') }}</summary>
-                    @include('partials.store.waitlist-form', ['big' => false])
-                </details>
-            @endif
-            @endif
-            <div class="g"><x-ico n="shield"/>{{ __('store.product.guarantee') }}</div>
-        </aside>
     </div>
 </div>
 
-<div class="mcta">
+<div class="mcta" data-mcta>
     @if ($comingSoon)
-        <div><b>{{ __('store.product.coming_soon') }}</b></div>
+        <b>{{ __('store.product.coming_soon') }}</b>
         @if ($waitlist)<a class="btn" href="#order"><x-ico n="bell"/>{{ __('store.product.notify_me') }}</a>@endif
     @else
-        <div><b data-tier-price>{{ $isFree ? __('store.free') : money($price) }}</b><s data-tier-was @if (! $onSale) hidden @endif>{{ $onSale ? money($regular) : '' }}</s></div>
-        <a class="btn" href="#order">{{ $isFree ? __('store.product.get_free') : __('store.buy_now') }}</a>
+        <span class="mctn">{{ $name }}</span>
+        @include('partials.store.price', ['now' => $price, 'was' => $onSale ? $regular : null, 'live' => true])
+        <a class="btn" href="#order">{{ $cta }}</a>
     @endif
 </div>
 @endsection

@@ -11,7 +11,6 @@
 <article {{ $attributes->merge(['class' => 'pc']) }}>
     <a class="pim {{ $p->ratioClass() }}" href="{{ $url }}" tabindex="-1" aria-hidden="true">
         @include('partials.store.thumb', ['src' => \App\Support\Storefront::image($p, 480), 'type' => $p->type, 'alt' => '', 'w' => 480, 'ratio' => $p->imageRatio()])
-        @if ($p->isOnSale())<span class="off">{{ bn_digits('-'.$p->discountPercent().'%') }}</span>@endif
     </a>
     @if (feature('wishlist'))
         <form method="post" action="{{ route('wishlist.toggle', $p->id) }}" class="wshf" data-wish>
@@ -32,14 +31,11 @@
             </div>
         @endif
         <div class="pfoot">
-            <span class="pp">@if ($tiered)<small>{{ __('store.from') }}</small> @endif<b>{{ $price > 0 ? money($price) : __('store.free') }}</b>@if (! $tiered && $p->isOnSale())<s>{{ money($p->regular_price) }}</s>@endif</span>
-            <span class="row nw">
-                <a class="lk" href="{{ $url }}">{{ __('store.details') }}<x-ico n="right"/></a>
+            <a class="pp" href="{{ $url }}" tabindex="-1">@if ($tiered)<small>{{ __('store.from') }}</small> @endif @include('partials.store.price', ['now' => $price, 'was' => ! $tiered && $p->isOnSale() ? $p->regular_price : null])</a>
                 <form method="post" action="{{ route('cart.add', $p->id) }}" data-cart>
                     @csrf
                     <button type="submit" @class(['qa', 'in' => $inCart]) aria-label="{{ $inCart ? __('store.in_cart') : __('store.add_to_cart') }}"><x-ico n="{{ $inCart ? 'tick' : 'cart' }}"/></button>
                 </form>
-            </span>
         </div>
     </div>
 </article>

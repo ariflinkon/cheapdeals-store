@@ -6,12 +6,12 @@
 
 @php
     $paid = $order->isPaid();
-    [$icon, $title, $text] = match (true) {
-        $paid => ['check', __('checkout.received.paid_title'), __('checkout.received.paid_text', ['email' => $order->customer_email])],
-        $order->status === 'on_hold' => ['clock', __('checkout.received.on_hold_title'), __('checkout.received.on_hold_text')],
-        $order->status === 'cancelled' => ['x', __('checkout.received.cancelled_title'), null],
-        $order->status === 'failed' => ['warn', __('checkout.received.failed_title'), null],
-        default => ['clock', __('checkout.received.pending_title'), __('checkout.received.pending_text')],
+    [$title, $text] = match (true) {
+        $paid => [__('checkout.received.paid_title'), __('checkout.received.paid_text', ['email' => $order->customer_email])],
+        $order->status === 'on_hold' => [__('checkout.received.on_hold_title'), __('checkout.received.on_hold_text')],
+        $order->status === 'cancelled' => [__('checkout.received.cancelled_title'), null],
+        $order->status === 'failed' => [__('checkout.received.failed_title'), __('checkout.received.failed_text')],
+        default => [__('checkout.received.pending_title'), __('checkout.received.pending_text')],
     };
     $boughtIds = $order->items->pluck('product_id')->all();
     // Next step for the buyer: upsells / cross-sells set on the bought products first, then popular products.
@@ -27,9 +27,10 @@
 @endpush
 
 @section('content')
-<section class="ph dots tyh">
+<section class="tyh">
     <div class="wrap">
-        <div @class(['seal', 'wait' => ! $paid && in_array($order->status, ['pending', 'on_hold'], true), 'bad' => in_array($order->status, ['failed', 'cancelled'], true)])><x-ico n="{{ $icon }}"/></div>
+        {{-- The two halves of the logo join when the payment is confirmed, wait side by side before that, and stay apart when it failed. --}}
+        @include('partials.store.mark', ['class' => $paid ? 'is-joined' : (in_array($order->status, ['failed', 'cancelled'], true) ? 'is-apart' : 'is-open')])
         <h1>{{ $title }}</h1>
         @if ($text)<p class="sub">{{ $text }}</p>@endif
         <div class="oid">

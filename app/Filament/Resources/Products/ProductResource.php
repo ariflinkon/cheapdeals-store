@@ -241,7 +241,7 @@ class ProductResource extends Resource
                             ->hintAction(MediaPicker::action('gallery', multiple: true)),
                         Grid::make(2)->schema([
                             Radio::make('image_ratio')->label(__('Image shape'))->inline()->required()->default('10:7')
-                                ->options(['10:7' => __('10:7 (Default)'), '4:3' => '4:3'])
+                                ->options(['10:7' => __('10:7 (Default)'), '4:3' => '4:3', '1:1' => '1:1'])
                                 ->helperText(__('How the product images are shown on cards and the product page. Upload images in the same shape (e.g. 1000 × 700 or 1000 × 750).')),
                             Select::make('show_sales_count')->label(__('Purchase count'))->native(false)->selectablePlaceholder(false)
                                 ->options(['' => __('Default (store setting)'), '1' => __('Show'), '0' => __('Hide')])

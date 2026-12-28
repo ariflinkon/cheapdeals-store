@@ -10,20 +10,20 @@ use Throwable;
 /**
  * Storefront fonts chosen in Settings → Appearance. A Google font is downloaded once, on save, into
  * public/uploads/fonts/{slug}/ so pages never call Google (fast, no third-party request); an uploaded
- * .woff2/.ttf file works too. The defaults (Plus Jakarta Sans + Anek Bangla) ship with the store.
+ * .woff2/.ttf file works too. The default (Hind Siliguri, with Baloo Da 2 headings) ships with the store.
  */
 class Fonts
 {
-    public const DEFAULT_EN = 'Plus Jakarta Sans';
+    public const DEFAULT_EN = 'Hind Siliguri';
 
-    public const DEFAULT_BN = 'Anek Bangla';
+    public const DEFAULT_BN = 'Hind Siliguri';
 
-    public const ENGLISH = ['Plus Jakarta Sans', 'Inter', 'Manrope', 'DM Sans', 'Outfit', 'Poppins', 'Figtree', 'Sora', 'Urbanist', 'Montserrat', 'Roboto', 'Open Sans', 'Lato', 'Nunito Sans', 'Work Sans', 'Rubik', 'Lexend'];
+    public const ENGLISH = ['Hind Siliguri', 'Baloo Da 2', 'Plus Jakarta Sans', 'Inter', 'Manrope', 'DM Sans', 'Outfit', 'Poppins', 'Figtree', 'Sora', 'Urbanist', 'Montserrat', 'Roboto', 'Open Sans', 'Lato', 'Nunito Sans', 'Work Sans', 'Rubik', 'Lexend'];
 
-    public const BANGLA = ['Anek Bangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Baloo Da 2', 'Tiro Bangla', 'Mina', 'Atma', 'Galada'];
+    public const BANGLA = ['Hind Siliguri', 'Baloo Da 2', 'Anek Bangla', 'Noto Sans Bengali', 'Noto Serif Bengali', 'Tiro Bangla', 'Mina', 'Atma', 'Galada'];
 
     /** Families that ship with the store (public/store/fonts), never downloaded. */
-    public const BUNDLED = ['Plus Jakarta Sans', 'Anek Bangla'];
+    public const BUNDLED = ['Hind Siliguri', 'Baloo Da 2'];
 
     /**
      * Download a Google font into public/uploads/fonts and return its stylesheet path ("/uploads/fonts/x/font.css"),
@@ -73,10 +73,10 @@ class Fonts
      * @var array<string, array{0: string, 1: string}>
      */
     public const COLORS = [
-        'ink' => ['#16113D', '#F5F2FD'],   // headings, titles
-        'tx' => ['#3A3654', '#D4CEE8'],    // body text
-        'mute' => ['#68637F', '#A49EC2'],  // secondary text
-        'link' => ['#7A1AA0', '#DBA8F6'],  // links and accents
+        'ink' => ['#00214F', '#F3F7FD'],   // headings, titles
+        'tx' => ['#33425C', '#C9D5E8'],    // body text
+        'mute' => ['#5B6A84', '#93A5C2'],  // secondary text
+        'link' => ['#B84300', '#FF9A5C'],  // links and accents
     ];
 
     /** CSS variables for the colours the admin changed (nothing when untouched). */
@@ -122,7 +122,9 @@ class Fonts
 
         $size = min(20, max(14, (float) ($s['body_size'] ?? 16)));
         $scale = min(1.3, max(0.8, ((int) ($s['heading_scale'] ?? 100)) / 100));
-        $vars = '--f:"'.$en.'","'.$bn.'",system-ui,sans-serif;--fs:'.$size.'px;--hs:'.$scale.';--hw:'.((int) ($s['heading_weight'] ?? 700)).';--bw:'.((int) ($s['body_weight'] ?? 400));
+        // Headings and prices use Baloo Da 2 until another font is chosen in the admin.
+        $isDefault = $en === self::DEFAULT_EN && $bn === self::DEFAULT_BN;
+        $vars = ($isDefault ? '' : '--fh:var(--f);').'--f:"'.$en.'","'.$bn.'",system-ui,sans-serif;--fs:'.$size.'px;--hs:'.$scale.';--hw:'.((int) ($s['heading_weight'] ?? 700)).';--bw:'.((int) ($s['body_weight'] ?? 400));
         $vars .= self::colorVars($s);
 
         return [

@@ -14,6 +14,28 @@
 <footer class="ft">
     <div class="wrap">
         <div class="ftg">
+            <div class="fbrand">
+                <a class="flogo" href="{{ route('home') }}"><img src="/brand/cheapdeals-logo-white.webp" width="736" height="116" alt="Cheap Deals" loading="lazy"></a>
+                <p class="fnote">{{ __('store.footer.newsletter') }}</p>
+                <form class="nl" method="post" action="{{ route('newsletter.subscribe') }}" data-ajax>
+                    @csrf
+                    <input type="text" name="website" value="" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+                    <input class="f" type="email" name="email" required placeholder="{{ __('store.footer.email_placeholder') }}" aria-label="{{ __('store.footer.email_placeholder') }}" autocomplete="email">
+                    <button class="btn" type="submit">{{ __('store.footer.subscribe') }}</button>
+                    <output class="msg" aria-live="polite"></output>
+                </form>
+                @if ($social || $whatsapp || $support)
+                    <h4 class="fh">{{ __('store.footer.follow') }}</h4>
+                    <div class="soc">
+                        @foreach ($socialIcons as $key => $icon)
+                            @if (! empty($social[$key]))<a href="{{ $social[$key] }}" rel="noopener me" target="_blank" aria-label="{{ ucfirst($key) }}"><x-ico n="{{ $icon }}"/></a>@endif
+                        @endforeach
+                        @if ($whatsapp)<a href="https://wa.me/{{ preg_replace('/\D+/', '', $whatsapp) }}" rel="noopener" target="_blank" aria-label="WhatsApp"><x-ico n="wa"/></a>@endif
+                        @if ($support)<a href="mailto:{{ $support }}" aria-label="E-mail"><x-ico n="mail"/></a>@endif
+                    </div>
+                @endif
+                @if ($support)<p class="fmail">{{ $support }}@if ($phone)<br>{{ bn_digits($phone) }}@endif</p>@endif
+            </div>
             {{-- Link groups: open columns on larger screens, folding sections on phones (store.js). --}}
             <details class="fg fg-p" open>
                 <summary><h4>{{ $m1['title'] ?: __('store.footer.products') }}</h4><x-ico n="down"/></summary>
@@ -73,28 +95,6 @@
                     <a class="fall" href="{{ route('tools.index') }}"><x-ico n="right"/>{{ __('tools.footer_all') }}</a>
                 </div>
             @endif
-            <div class="fbrand">
-                <a class="flogo" href="{{ route('home') }}"><img src="/brand/cheapdeals-logo-white.webp" width="653" height="177" alt="Cheap Deals" loading="lazy"></a>
-                <p class="fnote">{{ __('store.footer.newsletter') }}</p>
-                <form class="nl" method="post" action="{{ route('newsletter.subscribe') }}" data-ajax>
-                    @csrf
-                    <input type="text" name="website" value="" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
-                    <input class="f" type="email" name="email" required placeholder="{{ __('store.footer.email_placeholder') }}" aria-label="{{ __('store.footer.email_placeholder') }}" autocomplete="email">
-                    <button class="btn" type="submit">{{ __('store.footer.subscribe') }}</button>
-                    <output class="msg" aria-live="polite"></output>
-                </form>
-                @if ($social || $whatsapp || $support)
-                    <h4 class="fh">{{ __('store.footer.follow') }}</h4>
-                    <div class="soc">
-                        @foreach ($socialIcons as $key => $icon)
-                            @if (! empty($social[$key]))<a href="{{ $social[$key] }}" rel="noopener me" target="_blank" aria-label="{{ ucfirst($key) }}"><x-ico n="{{ $icon }}"/></a>@endif
-                        @endforeach
-                        @if ($whatsapp)<a href="https://wa.me/{{ preg_replace('/\D+/', '', $whatsapp) }}" rel="noopener" target="_blank" aria-label="WhatsApp"><x-ico n="wa"/></a>@endif
-                        @if ($support)<a href="mailto:{{ $support }}" aria-label="E-mail"><x-ico n="mail"/></a>@endif
-                    </div>
-                @endif
-                @if ($support)<p class="fmail">{{ $support }}@if ($phone) · {{ bn_digits($phone) }}@endif</p>@endif
-            </div>
         </div>
         <div class="epsf">
             <img class="eps-dl" src="{{ \App\Support\CheckoutLayout::payImage('footer-desktop-dark') }}" width="2800" height="144" alt="bKash, Nagad, Rocket, Visa, Mastercard" loading="lazy">

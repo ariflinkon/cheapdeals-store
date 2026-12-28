@@ -171,7 +171,7 @@ class ToolResource extends Resource
         $sprite = e(asset('store/icons.svg'));
 
         return collect(Storefront::ICONS)->mapWithKeys(fn (string $icon) => [$icon => '<span style="display:inline-flex;align-items:center;gap:8px">'
-            .'<svg width="18" height="18" style="fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round"><use href="'.$sprite.'#i-'.e($icon).'"/></svg>'
+            .'<svg width="18" height="18" style="fill:currentColor"><use href="'.$sprite.'#i-'.e($icon).'"/></svg>'
             .e($icon).'</span>'])->all();
     }
 
