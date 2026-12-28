@@ -15,13 +15,13 @@ use InvalidArgumentException;
  * language. The HTML is already inline-styled, so importing is a native json_decode plus a quick sanitise per body
  * (no CSS work): a full set imports in milliseconds. HTML that still has <style> or classes is compiled once.
  *
- * {"format":"shebafile-email-templates","version":1,"templates":[
+ * {"format":"cheapdeals-email-templates","version":1,"templates":[
  *   {"key":"order_delivery","active":true,"subject":{"bn":"…","en":"…"},"preheader":{"bn":"…","en":"…"},"html":{"bn":"…","en":"…"}}
  * ]}
  */
 class EmailTemplateTransfer
 {
-    public const FORMAT = 'shebafile-email-templates';
+    public const FORMAT = 'cheapdeals-email-templates';
 
     /** @return array{created: int, updated: int, skipped: list<string>} */
     public function importJson(string $json): array

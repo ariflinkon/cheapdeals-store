@@ -1,4 +1,4 @@
-/* ShebaFile storefront: small vanilla JS, no dependencies. Every page works without it;
+/* Cheap Deals storefront: small vanilla JS, no dependencies. Every page works without it;
    this adds mega menus, live search, tabs, the hero stepper, countdowns and AJAX niceties. */
 (() => {
   'use strict';

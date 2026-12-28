@@ -76,7 +76,7 @@ class Order extends Model
 
     protected static function booted(): void
     {
-        // New orders get "SF" + a running number once the id is known (e.g. SF100042).
+        // New orders get "CD" + a running number once the id is known (e.g. CD100042).
         static::creating(function (Order $order) {
             if (blank($order->number)) {
                 $order->number = 'TMP-'.Str::random(24);
@@ -87,7 +87,7 @@ class Order extends Model
         });
         static::created(function (Order $order) {
             if (str_starts_with($order->number, 'TMP-')) {
-                $order->number = 'SF'.(100000 + $order->getKey());
+                $order->number = 'CD'.(100000 + $order->getKey());
                 $order->saveQuietly();
             }
         });

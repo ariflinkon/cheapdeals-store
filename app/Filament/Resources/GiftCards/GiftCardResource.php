@@ -74,7 +74,7 @@ class GiftCardResource extends Resource
                 ->default(fn () => ($days = (int) setting('gift_cards.valid_days', 365)) > 0 ? now()->addDays($days) : null),
             TextInput::make('recipient_email')->label(__('Send to (e-mail)'))->email(),
             TextInput::make('recipient_name')->label(__('Recipient name')),
-            TextInput::make('sender_name')->label(__('From'))->default('ShebaFile'),
+            TextInput::make('sender_name')->label(__('From'))->default('Cheap Deals'),
             Textarea::make('message')->label(__('Message'))->rows(2)->maxLength(500)->columnSpanFull(),
         ]);
     }

@@ -23,8 +23,8 @@
     <div class="hin">
         <button type="button" class="ib m-only" data-mob aria-label="{{ __('store.menu') }}" aria-controls="mob" aria-expanded="false"><x-ico n="menu"/></button>
         <a class="logo" href="{{ route('home') }}" aria-label="{{ t(setting('general.site_name')) }}">
-            <img class="lg-l" src="/brand/shebafile-logo.webp" width="640" height="177" alt="ShebaFile">
-            <img class="lg-d" src="/brand/shebafile-logo-white.webp" width="653" height="177" alt="ShebaFile">
+            <img class="lg-l" src="/brand/cheapdeals-logo.webp" width="640" height="177" alt="Cheap Deals">
+            <img class="lg-d" src="/brand/cheapdeals-logo-white.webp" width="653" height="177" alt="Cheap Deals">
         </a>
         <nav class="mnav" aria-label="{{ __('store.menu') }}">
             @foreach ($main as $i => $item)
@@ -260,7 +260,7 @@
 {{-- Mobile drawer --}}
 <div class="mob" id="mob" aria-label="{{ __('store.menu') }}" hidden>
     <div class="row" style="justify-content:space-between">
-        <a class="logo" href="{{ route('home') }}"><img class="lg-l" src="/brand/shebafile-logo.webp" width="640" height="177" alt="ShebaFile"><img class="lg-d" src="/brand/shebafile-logo-white.webp" width="653" height="177" alt="ShebaFile"></a>
+        <a class="logo" href="{{ route('home') }}"><img class="lg-l" src="/brand/cheapdeals-logo.webp" width="640" height="177" alt="Cheap Deals"><img class="lg-d" src="/brand/cheapdeals-logo-white.webp" width="653" height="177" alt="Cheap Deals"></a>
         <button type="button" class="ib" data-mob-close aria-label="{{ __('store.close') }}"><x-ico n="x"/></button>
     </div>
     <form class="msr" action="{{ route('search') }}" method="get" role="search"><x-ico n="search"/><input type="search" name="q" placeholder="{{ __('store.search_placeholder') }}" aria-label="{{ __('store.search') }}"></form>

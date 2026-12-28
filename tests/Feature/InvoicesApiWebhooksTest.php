@@ -97,14 +97,14 @@ class InvoicesApiWebhooksTest extends TestCase
         $admin = $this->makeUser('admin');
         $support = $this->makeUser('support');
         $editor = $this->makeUser('content-editor');
-        app(Settings::class)->setGroup('general', ['admin_order_alert_emails' => ['owner@shebafile.com']]);
+        app(Settings::class)->setGroup('general', ['admin_order_alert_emails' => ['owner@cheapdeals.live']]);
 
         $this->paidOrder();
 
         Notification::assertSentTo($admin, NewOrderAlert::class);
         Notification::assertSentTo($support, NewOrderAlert::class); // support role can see orders
         Notification::assertNotSentTo($editor, NewOrderAlert::class);
-        Notification::assertSentTo(new AnonymousNotifiable, NewOrderAlert::class, fn ($n, $channels, $notifiable) => $notifiable->routes['mail'] === 'owner@shebafile.com');
+        Notification::assertSentTo(new AnonymousNotifiable, NewOrderAlert::class, fn ($n, $channels, $notifiable) => $notifiable->routes['mail'] === 'owner@cheapdeals.live');
     }
 
     public function test_rest_api_needs_a_valid_key_with_the_right_permission(): void
@@ -158,9 +158,9 @@ class InvoicesApiWebhooksTest extends TestCase
         (new SendWebhook($delivery->id))->handle();
         $this->assertSame('delivered', $delivery->fresh()->status);
         Http::assertSent(function (HttpRequest $r) use ($hook) {
-            preg_match('/^t=(\d+),v1=([a-f0-9]{64})$/', $r->header('X-ShebaFile-Signature')[0], $m);
+            preg_match('/^t=(\d+),v1=([a-f0-9]{64})$/', $r->header('X-CheapDeals-Signature')[0], $m);
 
-            return $r->header('X-ShebaFile-Event')[0] === 'order.paid'
+            return $r->header('X-CheapDeals-Event')[0] === 'order.paid'
                 && hash_equals(hash_hmac('sha256', $m[1].'.'.$r->body(), $hook->fresh()->secret), $m[2]);
         });
 

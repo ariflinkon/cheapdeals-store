@@ -217,7 +217,7 @@ class EmailTemplateResource extends Resource
                 BulkAction::make('export')->label(__('Export JSON'))->icon('heroicon-o-arrow-down-tray')
                     ->action(fn (Collection $records) => response()->streamDownload(
                         fn () => print (app(EmailTemplateTransfer::class)->export($records)),
-                        'shebafile-email-templates-'.now()->format('Y-m-d').'.json', ['Content-Type' => 'application/json'])),
+                        'cheapdeals-email-templates-'.now()->format('Y-m-d').'.json', ['Content-Type' => 'application/json'])),
             ]);
     }
 

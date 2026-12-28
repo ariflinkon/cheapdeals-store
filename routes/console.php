@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schedule;
 | Hostinger shared hosting cannot keep a queue worker running, so a single
 | cron entry runs the scheduler every minute (see DEPLOY.md):
 |
-|   * * * * * cd /home/USER/domains/shebafile.com/shebafile && php artisan schedule:run >> /dev/null 2>&1
+|   * * * * * cd /home/USER/domains/cheapdeals.live/cheapdeals && php artisan schedule:run >> /dev/null 2>&1
 |
 | The scheduler then drains the database queue (e-mail delivery, pixel events,
 | marketing sends) in short bursts.

@@ -67,7 +67,7 @@ class GeneralSettings extends SettingsPage
             ]),
             Section::make(__('Orders'))->schema([
                 TagsInput::make('admin_order_alert_emails')->label(__('New-order alert e-mails'))
-                    ->placeholder('owner@shebafile.com')->nestedRecursiveRules(['email'])
+                    ->placeholder('owner@cheapdeals.live')->nestedRecursiveRules(['email'])
                     ->helperText(__('Every paid order is e-mailed here. Leave empty for the bell only.')),
                 Toggle::make('new_order_bell')->label(__('Show new orders in the admin bell (staff who can see orders)')),
                 Toggle::make('order_status_emails')->label(__('E-mail customers when an order is cancelled or its payment fails'))

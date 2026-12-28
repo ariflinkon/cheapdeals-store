@@ -362,7 +362,7 @@ class BrandedMail
             return Storage::disk('uploads')->url($logo);
         }
 
-        return asset('brand/shebafile-logo-email.png');
+        return asset('brand/cheapdeals-logo-email.png');
     }
 
     /** Store details for the header/footer, as plain values. */
@@ -373,7 +373,7 @@ class BrandedMail
             'url' => url('/'),
             'host' => (string) parse_url(url('/'), PHP_URL_HOST),
             'logo' => static::logoUrl(),
-            'logo_white' => asset('brand/shebafile-logo-email-white.png'),
+            'logo_white' => asset('brand/cheapdeals-logo-email-white.png'),
             'address' => t(setting('general.address')) ?: null,
             'support' => setting('general.support_email') ?: null,
             'phone' => setting('general.support_phone') ?: null,

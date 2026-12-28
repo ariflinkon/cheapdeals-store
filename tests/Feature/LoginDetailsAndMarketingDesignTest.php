@@ -118,7 +118,7 @@ class LoginDetailsAndMarketingDesignTest extends TestCase
         $vars = MessageTemplateResource::sampleVariables();
         $html = MarketingEmailHtml::render($text, $vars, 'কার্ট', null, 'bn');
         $this->assertStringContainsString(e(__('marketing.email_link.cart_url', [], 'bn')), $html);
-        $this->assertStringContainsString('shebafile-logo-email', $html);
+        $this->assertStringContainsString('cheapdeals-logo-email', $html);
 
         $custom = MessageTemplate::create(['name' => 'Thanks', 'channel' => 'email', 'html_mode' => true, 'subject' => ['en' => 'Thanks'],
             'html' => ['en' => '<style>.x{color:#13804A}</style><h1 class="sf-h1 x">Hi {first_name}</h1><script>alert(1)</script>{login_box}']]);
@@ -126,7 +126,7 @@ class LoginDetailsAndMarketingDesignTest extends TestCase
         $this->assertNotEmpty($custom->body['en']); // text copy made from the HTML
         $html = MarketingEmailHtml::render($custom, $vars, 'Thanks', null, 'en');
         $this->assertStringContainsString('Hi Rahim', $html);
-        $this->assertStringContainsString('Sheba123456', $html);
+        $this->assertStringContainsString('Deals123456', $html);
         $this->assertStringContainsString('#13804A', $html);
     }
 

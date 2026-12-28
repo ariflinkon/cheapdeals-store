@@ -10,7 +10,7 @@
         @php($problem = $card->problem())
         <div class="gcard2">
             <div class="gface">
-                <span class="glabel"><x-ico n="gift"/>ShebaFile</span>
+                <span class="glabel"><x-ico n="gift"/>Cheap Deals</span>
                 <b>{{ money($card->balance, 'BDT', false) }}</b>
                 <small>{{ __('store.gc.of', ['amount' => money($card->initial_value, 'BDT', false)]) }}</small>
             </div>

@@ -158,7 +158,7 @@ class ContentSupportTest extends TestCase
     public function test_guest_ticket_conversation(): void
     {
         Storage::fake('local');
-        app(Settings::class)->setGroup('support', ['notify_email' => 'team@shebafile.test']);
+        app(Settings::class)->setGroup('support', ['notify_email' => 'team@cheapdeals.test']);
 
         $this->post('/support', ['name' => 'Bot', 'email' => 'bot@example.com', 'subject' => 'Spam', 'category' => 'other',
             'message' => 'Buy cheap things now', 'website' => 'x'])->assertSessionHasErrors('website');
@@ -173,7 +173,7 @@ class ContentSupportTest extends TestCase
         $this->assertSame('rina@example.com', $ticket->email);
         $this->assertSame('high', $ticket->priority);
         Notification::assertSentOnDemand(TicketReceived::class, fn ($n, $c, AnonymousNotifiable $to) => $to->routes['mail'] === 'rina@example.com');
-        Notification::assertSentOnDemand(TicketWaiting::class, fn ($n, $c, AnonymousNotifiable $to) => $to->routes['mail'] === 'team@shebafile.test');
+        Notification::assertSentOnDemand(TicketWaiting::class, fn ($n, $c, AnonymousNotifiable $to) => $to->routes['mail'] === 'team@cheapdeals.test');
 
         // Only the private link (or the owner's account) opens it.
         $this->get('/support/tickets/'.$ticket->number)->assertNotFound();

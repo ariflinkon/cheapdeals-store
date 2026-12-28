@@ -53,7 +53,7 @@ class Links
     }
 
     /**
-     * SMS / WhatsApp: our own links become short tracked ones (shebafile.com/m/l/{token}/{n}), which are also shorter
+     * SMS / WhatsApp: our own links become short tracked ones (cheapdeals.live/m/l/{token}/{n}), which are also shorter
      * than the UTM-tagged originals, so clicks show in the channel report.
      */
     public static function shortenTextLinks(string $text, MarketingMessage $message): string

@@ -1,10 +1,10 @@
-# ShebaFile SMS gateway: API for the Android app
+# Cheap Deals SMS gateway: API for the Android app
 
-This is the same API as the GeckoX site, so **the GeckoX Android app pairs with ShebaFile too** (it supports several websites). The pairing QR keeps the type `geckox-sms` for that reason.
+This is the same API as the GeckoX site, so **the GeckoX Android app pairs with Cheap Deals too** (it supports several websites). The pairing QR keeps the type `geckox-sms` for that reason.
 
 **সংক্ষেপে (বাংলা):** ওয়েবসাইট SMS কিউতে রাখে। আপনার Android অ্যাপ (সিমসহ ফোনে) কয়েক সেকেন্ড পরপর সার্ভার থেকে SMS নেয়, অপারেটরের মাধ্যমে পাঠায়, তারপর জানায় পাঠানো হয়েছে, ডেলিভার হয়েছে নাকি ব্যর্থ হয়েছে। কেউ STOP লিখে উত্তর দিলে অ্যাপ সেটা সার্ভারে পাঠায়, তখন ওই নম্বরে আর মার্কেটিং SMS যায় না। ফোন যোগ করতে অ্যাডমিনে **Marketing → SMS & WhatsApp senders → Add SMS phone → Pair**-এ যান। সেখানে একটা QR কোড আসে, অ্যাপ দিয়ে সেটা স্ক্যান করলেই ফোন যুক্ত হয়ে যায়।
 
-Base URL: `https://shebafile.com/api/sms/v1` (the `server` value in the pairing QR + `/api/sms/v1`).
+Base URL: `https://cheapdeals.live/api/sms/v1` (the `server` value in the pairing QR + `/api/sms/v1`).
 All requests and answers are JSON (`Content-Type: application/json`, `Accept: application/json`). HTTPS only.
 
 Answers:
@@ -26,7 +26,7 @@ In the admin, **Marketing → SMS & WhatsApp senders → Add SMS phone → Pair*
 QR content:
 
 ```json
-{ "type": "geckox-sms", "v": 1, "server": "https://shebafile.com", "code": "K7QM-2XPA" }
+{ "type": "geckox-sms", "v": 1, "server": "https://cheapdeals.live", "code": "K7QM-2XPA" }
 ```
 
 ### `POST /pair`

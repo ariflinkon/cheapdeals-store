@@ -71,7 +71,7 @@
 <script type="application/ld+json">{!! json_encode(array_filter([
     '@context' => 'https://schema.org', '@type' => 'Product', 'name' => $name, 'image' => $image,
     'description' => Storefront::excerpt($p->short_description, 300) ?: null, 'sku' => $p->sku ?: (string) $p->id,
-    'brand' => ['@type' => 'Brand', 'name' => 'ShebaFile'],
+    'brand' => ['@type' => 'Brand', 'name' => 'Cheap Deals'],
     'offers' => ['@type' => 'Offer', 'url' => $p->url(), 'priceCurrency' => 'BDT', 'price' => number_format($price, 2, '.', ''),
         'availability' => $preorder ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock'],
     'aggregateRating' => $showReviews && $p->rating_count ? ['@type' => 'AggregateRating', 'ratingValue' => (float) $p->rating_avg, 'reviewCount' => $p->rating_count] : null,

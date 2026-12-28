@@ -74,7 +74,7 @@
                 </div>
             @endif
             <div class="fbrand">
-                <a class="flogo" href="{{ route('home') }}"><img src="/brand/shebafile-logo-white.webp" width="653" height="177" alt="ShebaFile" loading="lazy"></a>
+                <a class="flogo" href="{{ route('home') }}"><img src="/brand/cheapdeals-logo-white.webp" width="653" height="177" alt="Cheap Deals" loading="lazy"></a>
                 <p class="fnote">{{ __('store.footer.newsletter') }}</p>
                 <form class="nl" method="post" action="{{ route('newsletter.subscribe') }}" data-ajax>
                     @csrf
@@ -101,7 +101,7 @@
             <img class="eps-ml" src="/store/img/pay/footer-mobile-dark.webp" width="1600" height="281" alt="EPS: bKash, Nagad, Rocket, Visa, Mastercard" loading="lazy">
         </div>
         <div class="bot">
-            <span>&copy;{{ bn_digits(date('Y')) }} ShebaFile.com. {{ __('store.footer.rights') }}</span>
+            <span>&copy;{{ bn_digits(date('Y')) }} cheapdeals.live. {{ __('store.footer.rights') }}</span>
             @if ($mb['items'])
                 <nav class="legal" aria-label="{{ $mb['title'] ?: __('store.footer.legal') }}">
                     @foreach ($mb['items'] as $item)

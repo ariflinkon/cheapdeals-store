@@ -1,4 +1,4 @@
-# ShebaFile WhatsApp gateway: API for your own WhatsApp server
+# Cheap Deals WhatsApp gateway: API for your own WhatsApp server
 
 **সংক্ষেপে (বাংলা):** ওয়েবসাইট WhatsApp মেসেজ (প্রোমো ক্যাম্পেইন, অসম্পূর্ণ অর্ডারের রিমাইন্ডার, পেমেন্ট ও লাইসেন্স রিনিউ নোটিশ) একটা কিউতে রাখে। আপনার নিজের WhatsApp সার্ভার SMS অ্যাপের মতোই একবার জোড়া লাগে, তারপর কয়েক সেকেন্ড পরপর কিউ থেকে মেসেজ নেয়, আপনার নম্বর থেকে পাঠায় আর জানায় পাঠানো হলো, ডেলিভার হলো নাকি ব্যর্থ হলো। কেউ STOP লিখলে সেটা সার্ভারে পাঠান, তখন ওই নম্বরে আর প্রোমো যাবে না (SMS ও WhatsApp দুটোতেই)। সার্ভার কিছুক্ষণ বন্ধ থাকলেও মেসেজ হারায় না, কিউতে অপেক্ষা করে।
 
@@ -15,7 +15,7 @@ The website ships its own WhatsApp server (`whatsapp-server/`, one bundled file 
 How it keeps running on shared hosting (Hostinger turns off PHP's process functions, so PHP never starts Node itself):
 
 - The per-minute schedule (`php artisan schedule:run`, hPanel cron) runs `shebafile:whatsapp`, which prepares `storage/app/whatsapp/<id>/` (config with the server's own token, and an `enabled` file while the server is on) and shows problems in the admin.
-- A second hPanel cron job, every minute, runs `/bin/sh /home/<user>/domains/shebafile.com/shebafile/whatsapp-server/run.sh`. It starts Node.js for each enabled server that is not running, and restarts one that has not written its heartbeat for 3 minutes. On Hostinger it uses `/opt/alt/alt-nodejs22/root/usr/bin/node`.
+- A second hPanel cron job, every minute, runs `/bin/sh /home/<user>/domains/cheapdeals.live/cheapdeals/whatsapp-server/run.sh`. It starts Node.js for each enabled server that is not running, and restarts one that has not written its heartbeat for 3 minutes. On Hostinger it uses `/opt/alt/alt-nodejs22/root/usr/bin/node`.
 - Switching the server off in the admin removes `enabled`; the Node process notices and stops within seconds.
 - The WhatsApp session is saved in `storage/app/whatsapp/<id>/auth` (private: never copy it anywhere), so a restart reconnects without a new scan. Log: `storage/app/whatsapp/<id>/worker.log`.
 - It uses Baileys 7 and asks for the current WhatsApp Web version on every start, because WhatsApp closes old versions with error 405 before showing a QR. If WhatsApp still refuses, the Link window shows the reason, and the server waits longer between tries (15 seconds up to 10 minutes).

@@ -19,7 +19,7 @@ return [
     ],
     'support' => [
         'title' => 'Contact support',
-        'team' => 'ShebaFile support',
+        'team' => 'Cheap Deals support',
         'created' => 'Your ticket :number was received. We usually reply within a few hours.',
         'reply_sent' => 'Your reply was sent.',
         'categories' => [
@@ -33,6 +33,6 @@ return [
         'mail_replied_subject' => 'Reply to your ticket [:number] :subject',
         'mail_view' => 'View the conversation',
         'mail_reply_hint' => 'Keep this e-mail: the button opens your ticket without signing in.',
-        'mail_signature' => ':name, ShebaFile support',
+        'mail_signature' => ':name, Cheap Deals support',
     ],
 ];

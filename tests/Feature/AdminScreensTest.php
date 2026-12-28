@@ -89,14 +89,14 @@ class AdminScreensTest extends TestCase
 
         Livewire::test(CreateUser::class)
             ->set('data.name', 'Support Agent')
-            ->set('data.email', 'Agent@ShebaFile.com')
+            ->set('data.email', 'Agent@cheapdeals.live')
             ->set('data.password', 'password123')
             ->set('data.status', 'active')
             ->set('data.roles', [(string) $support->id])
             ->call('create')
             ->assertHasNoErrors();
 
-        $user = User::where('email', 'agent@shebafile.com')->firstOrFail();
+        $user = User::where('email', 'agent@cheapdeals.live')->firstOrFail();
         $this->assertTrue($user->hasRole('support'));
         $this->assertTrue($user->isStaff());
         $this->assertSame('admin', $user->source);

@@ -24,7 +24,7 @@ class MailDriversTest extends TestCase
 {
     protected function useDriver(array $settings): void
     {
-        app(Settings::class)->setGroup('mail', $settings + ['from_address' => 'hello@shebafile.com', 'from_name' => 'ShebaFile']);
+        app(Settings::class)->setGroup('mail', $settings + ['from_address' => 'hello@cheapdeals.live', 'from_name' => 'Cheap Deals']);
         app()->forgetInstance('mail.manager');
         Mail::clearResolvedInstances();
     }
@@ -38,15 +38,15 @@ class MailDriversTest extends TestCase
     public function test_brevo_api_sends_with_sender_attachment_and_api_key(): void
     {
         Http::fake(['api.brevo.com/*' => Http::response(['messageId' => '<abc@smtp-relay.brevo.com>'], 201)]);
-        $this->useDriver(['driver' => 'providers', 'brevo_key' => 'xkeysib-123', 'reply_to' => 'support@shebafile.com']);
+        $this->useDriver(['driver' => 'providers', 'brevo_key' => 'xkeysib-123', 'reply_to' => 'support@cheapdeals.live']);
 
         $this->sendWithPdf();
 
         Http::assertSent(fn (HttpRequest $r) => $r->url() === 'https://api.brevo.com/v3/smtp/email'
             && $r->hasHeader('api-key', 'xkeysib-123')
-            && $r['sender'] === ['email' => 'hello@shebafile.com', 'name' => 'ShebaFile']
+            && $r['sender'] === ['email' => 'hello@cheapdeals.live', 'name' => 'Cheap Deals']
             && $r['to'] === [['email' => 'rina@example.com', 'name' => 'Rina']]
-            && $r['replyTo']['email'] === 'support@shebafile.com'
+            && $r['replyTo']['email'] === 'support@cheapdeals.live'
             && $r['subject'] === 'Order 1001'
             && $r['attachment'][0]['name'] === 'invoice.pdf' && base64_decode($r['attachment'][0]['content']) === '%PDF-1.4 test');
         $this->assertStringNotContainsString('xkeysib-123', (string) DB::table('settings')->where('key', 'mail')->value('value'));
@@ -157,10 +157,10 @@ class MailDriversTest extends TestCase
         $this->assertSame('providers', MailSetup::marketingMailer());
 
         Mail::mailer(MailSetup::marketingMailer())->to('rina@example.com')->send(new MarketingEmail(
-            subjectLine: 'Eid offer', bodyHtml: '<p>20% off</p>', unsubscribeUrl: 'https://shebafile.com/m/unsubscribe/1',
+            subjectLine: 'Eid offer', bodyHtml: '<p>20% off</p>', unsubscribeUrl: 'https://cheapdeals.live/m/unsubscribe/1',
         ));
 
-        Http::assertSent(fn (HttpRequest $r) => $r['headers']['List-Unsubscribe'] === '<https://shebafile.com/m/unsubscribe/1>'
+        Http::assertSent(fn (HttpRequest $r) => $r['headers']['List-Unsubscribe'] === '<https://cheapdeals.live/m/unsubscribe/1>'
             && $r['headers']['List-Unsubscribe-Post'] === 'List-Unsubscribe=One-Click' && str_contains($r['htmlContent'], '20% off'));
         $this->assertCount(0, Mail::mailer('array')->getSymfonyTransport()->messages()); // order mail driver untouched
     }
@@ -173,9 +173,9 @@ class MailDriversTest extends TestCase
 
             return true;
         });
-        $email = (new Email)->from(new Address('hello@shebafile.com', 'ShebaFile'))->to('rina@example.com')->bcc('owner@shebafile.com')
+        $email = (new Email)->from(new Address('hello@cheapdeals.live', 'Cheap Deals'))->to('rina@example.com')->bcc('owner@cheapdeals.live')
             ->subject('অর্ডার ১০০১ রেডি')->text('Hello');
-        $transport->send($email, new Envelope(new Address('hello@shebafile.com'), [new Address('rina@example.com'), new Address('owner@shebafile.com')]));
+        $transport->send($email, new Envelope(new Address('hello@cheapdeals.live'), [new Address('rina@example.com'), new Address('owner@cheapdeals.live')]));
 
         [$to, $subject, $body, $headers, $params] = $calls[0];
         $this->assertSame('rina@example.com', $to);
@@ -183,9 +183,9 @@ class MailDriversTest extends TestCase
         $this->assertStringNotContainsString("\r\n", $subject);
         $this->assertStringContainsString('Hello', $body);
         $this->assertStringNotContainsString("\r\nTo:", "\r\n".$headers);
-        $this->assertStringContainsString('Bcc: owner@shebafile.com', $headers);
-        $this->assertStringContainsString('From: ShebaFile <hello@shebafile.com>', $headers);
-        $this->assertSame('-fhello@shebafile.com', $params);
+        $this->assertStringContainsString('Bcc: owner@cheapdeals.live', $headers);
+        $this->assertStringContainsString('From: Cheap Deals <hello@cheapdeals.live>', $headers);
+        $this->assertSame('-fhello@cheapdeals.live', $params);
 
         $this->useDriver(['driver' => 'php']);
         Mail::getFacadeRoot()->mailer(); // resolve with settings applied
@@ -194,13 +194,13 @@ class MailDriversTest extends TestCase
 
     public function test_spam_check_lists_the_missing_records_for_hostinger_and_brevo(): void
     {
-        $this->useDriver(['driver' => 'smtp', 'host' => 'smtp.hostinger.com', 'username' => 'hello@shebafile.com', 'marketing_driver' => 'providers', 'brevo_key' => 'k']);
+        $this->useDriver(['driver' => 'smtp', 'host' => 'smtp.hostinger.com', 'username' => 'hello@cheapdeals.live', 'marketing_driver' => 'providers', 'brevo_key' => 'k']);
         $dns = [
-            'shebafile.com:'.DNS_MX => [['target' => 'mx1.hostinger.com']],
-            'shebafile.com:'.DNS_TXT => [['txt' => 'v=spf1 include:_spf.mail.hostinger.com ~all']],
-            'hostingermail1._domainkey.shebafile.com:'.DNS_CNAME => [['target' => 'hostingermail1._domainkey.mail.hostinger.com']],
+            'cheapdeals.live:'.DNS_MX => [['target' => 'mx1.hostinger.com']],
+            'cheapdeals.live:'.DNS_TXT => [['txt' => 'v=spf1 include:_spf.mail.hostinger.com ~all']],
+            'hostingermail1._domainkey.cheapdeals.live:'.DNS_CNAME => [['target' => 'hostingermail1._domainkey.mail.hostinger.com']],
         ];
-        $rows = collect((new MailSetup(fn ($name, $type) => $dns[$name.':'.$type] ?? []))->check('shebafile.com', true))->keyBy('key');
+        $rows = collect((new MailSetup(fn ($name, $type) => $dns[$name.':'.$type] ?? []))->check('cheapdeals.live', true))->keyBy('key');
 
         $this->assertTrue($rows['mx']['ok']);
         $this->assertFalse($rows['spf']['ok']); // Brevo is missing from SPF
@@ -220,7 +220,7 @@ class MailDriversTest extends TestCase
         Filament::setCurrentPanel('admin');
 
         Livewire::test(MailSettings::class)
-            ->fillForm(['driver' => 'providers', 'resend_key' => 'RE-SECRET', 'from_address' => 'hello@shebafile.com', 'marketing_driver' => 'same',
+            ->fillForm(['driver' => 'providers', 'resend_key' => 'RE-SECRET', 'from_address' => 'hello@cheapdeals.live', 'marketing_driver' => 'same',
                 'providers' => ['resend' => ['enabled' => true, 'priority' => 1, 'daily_limit' => '50'], 'brevo' => ['enabled' => false, 'priority' => 1]]])
             ->call('save')->assertHasNoFormErrors();
         $this->assertSame('providers', MailSetup::driver());

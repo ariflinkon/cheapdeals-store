@@ -13,11 +13,11 @@ return [
     'payout_details_missing' => 'Add your bKash / Nagad / bank details first.',
     'payout_pending' => 'You already have a payout request in progress.',
     'gift' => [
-        'subject_buyer' => 'Your ShebaFile gift card (:value)',
-        'subject' => ':name sent you a ShebaFile gift card (:value)',
+        'subject_buyer' => 'Your Cheap Deals gift card (:value)',
+        'subject' => ':name sent you a Cheap Deals gift card (:value)',
         'hello' => 'Hello :name,',
         'line_buyer' => 'Thanks for buying a :value gift card. Here is the code: give it to someone, or send it from your account.',
-        'line' => 'You have received a :value ShebaFile gift card. Use it at checkout for any product.',
+        'line' => 'You have received a :value Cheap Deals gift card. Use it at checkout for any product.',
         'code' => 'Gift card code: :code',
         'expires' => 'Valid until :date.',
         'shop' => 'Start shopping',
@@ -26,7 +26,7 @@ return [
         'sent' => 'The gift card was sent to :email.',
     ],
     'mail' => [
-        'approved_subject' => 'You are now a ShebaFile affiliate',
+        'approved_subject' => 'You are now a Cheap Deals affiliate',
         'approved_line' => 'Your application was approved. You earn :rate% on every purchase made through your link or your coupon.',
         'your_link' => 'Your link:',
         'dashboard' => 'Open your affiliate dashboard',

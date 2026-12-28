@@ -41,10 +41,10 @@ class SendWebhook implements ShouldQueue
         try {
             $response = Http::timeout(10)->connectTimeout(5)->withHeaders([
                 'Content-Type' => 'application/json',
-                'User-Agent' => 'ShebaFile-Webhooks/1.0',
-                'X-ShebaFile-Event' => $delivery->event,
-                'X-ShebaFile-Delivery' => $delivery->uuid,
-                'X-ShebaFile-Signature' => $hook->signature($body, $timestamp),
+                'User-Agent' => 'CheapDeals-Webhooks/1.0',
+                'X-CheapDeals-Event' => $delivery->event,
+                'X-CheapDeals-Delivery' => $delivery->uuid,
+                'X-CheapDeals-Signature' => $hook->signature($body, $timestamp),
             ])->withBody($body, 'application/json')->post($hook->url);
         } catch (Throwable $e) {
             $this->markFailed($delivery, null, Str::limit($e->getMessage(), 250));

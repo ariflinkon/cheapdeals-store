@@ -142,9 +142,9 @@ class EmailTemplates
         [$text] = static::variables(null, null);
         $text = array_merge($text, [
             'customer_name' => 'Rahim Uddin', 'name' => 'Rahim Uddin', 'customer_email' => 'rahim@example.com',
-            'order_number' => 'SF100245', 'number' => 'SF100245', 'order_total' => '৳ 1,450', 'order_date' => now()->format('j M Y'),
+            'order_number' => 'CD100245', 'number' => 'CD100245', 'order_total' => '৳ 1,450', 'order_date' => now()->format('j M Y'),
             'downloads_url' => url('/'), 'set_password_url' => url('/'), 'retry_url' => url('/'), 'shop_url' => url('/'),
-            'admin_order_url' => url('/'), 'login_email' => 'rahim@example.com', 'default_password' => 'Sheba482913',
+            'admin_order_url' => url('/'), 'login_email' => 'rahim@example.com', 'default_password' => 'Deals482913',
             'product' => 'Business Plan Template Pack', 'customer_phone' => '017****8901', 'payment_method' => 'EPS',
         ]);
         $row = fn ($n, $p) => '<tr><td style="padding:10px 0;border-bottom:1px solid #E4DCEF;font-size:14px;color:#1B1356">'.$n.'</td><td align="right" style="padding:10px 0;border-bottom:1px solid #E4DCEF;font-size:14px;color:#1B1356">'.$p.'</td></tr>';
@@ -152,7 +152,7 @@ class EmailTemplates
             'product_list' => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px">'.$row('Business Plan Template Pack', '৳ 950').$row('Excel Invoice Kit', '৳ 500').'</table>',
             'drive_links' => '<p style="margin:0 0 6px;font-weight:700">Business Plan Template Pack</p>'.BrandedMail::button(__('mail.open_drive'), 'https://drive.google.com/', 'drive', '0 0 14px'),
             'downloads_button' => BrandedMail::button(__('delivery.mail.action'), url('/')),
-            'credentials_box' => BrandedMail::credentials('rahim@example.com', 'Sheba482913', url('/'), url('/')),
+            'credentials_box' => BrandedMail::credentials('rahim@example.com', 'Deals482913', url('/'), url('/')),
             'retry_button' => BrandedMail::button(__('mail.failed.action'), url('/')),
         ];
 

@@ -244,7 +244,7 @@ class Product extends Model
         return $this->hasMany(Entitlement::class);
     }
 
-    /** Public page of the product: shebafile.com/{slug}. */
+    /** Public page of the product: cheapdeals.live/{slug}. */
     public function url(?string $locale = null): string
     {
         $url = url('/'.rawurlencode((string) $this->slug));

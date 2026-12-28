@@ -32,7 +32,7 @@ class DatabaseBackup
         }
 
         $driver = DB::connection()->getDriverName();
-        gzwrite($gz, '-- ShebaFile database backup '.now()->toDateTimeString()." ({$driver})\n");
+        gzwrite($gz, '-- Cheap Deals database backup '.now()->toDateTimeString()." ({$driver})\n");
         if ($driver === 'mysql' || $driver === 'mariadb') {
             gzwrite($gz, "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n");
         }

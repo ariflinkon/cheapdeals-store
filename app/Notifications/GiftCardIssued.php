@@ -28,7 +28,7 @@ class GiftCardIssued extends Notification implements ShouldQueue
         $value = money($this->card->initial_value, 'BDT', false);
         $mail = (new MailMessage)->subject($this->forBuyer
             ? __('affiliates.gift.subject_buyer', ['value' => $value])
-            : __('affiliates.gift.subject', ['name' => $this->card->sender_name ?: 'ShebaFile', 'value' => $value]));
+            : __('affiliates.gift.subject', ['name' => $this->card->sender_name ?: 'Cheap Deals', 'value' => $value]));
 
         $mail->greeting(__('affiliates.gift.hello', ['name' => $this->forBuyer ? $this->card->sender_name : $this->card->recipient_name]));
         if (! $this->forBuyer && filled($this->card->message)) {

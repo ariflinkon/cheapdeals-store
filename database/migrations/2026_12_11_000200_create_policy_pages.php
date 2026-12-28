@@ -26,7 +26,7 @@ return new class extends Migration
     {
         return [
             'refund-policy' => [['bn' => 'রিফান্ড পলিসি', 'en' => 'Refund policy'], <<<'BN'
-<p>ShebaFile-এর সব প্রোডাক্ট ডিজিটাল: পেমেন্টের পরপরই ডাউনলোড লিংক বা কোর্স অ্যাক্সেস ইমেইলে পাঠানো হয়। তাই কোন ক্ষেত্রে টাকা ফেরত দেওয়া হয়, তা নিচে পরিষ্কার করে লেখা হলো।</p>
+<p>CheapDeals-এর সব প্রোডাক্ট ডিজিটাল: পেমেন্টের পরপরই ডাউনলোড লিংক বা কোর্স অ্যাক্সেস ইমেইলে পাঠানো হয়। তাই কোন ক্ষেত্রে টাকা ফেরত দেওয়া হয়, তা নিচে পরিষ্কার করে লেখা হলো।</p>
 <h2>যেসব ক্ষেত্রে পুরো টাকা ফেরত পাবেন</h2>
 <ul>
 <li>পেমেন্ট সফল হওয়ার ২৪ ঘণ্টার মধ্যে প্রোডাক্ট বা অ্যাক্সেস না পেলে এবং আমরা সমাধান করতে না পারলে।</li>
@@ -43,7 +43,7 @@ return new class extends Migration
 <h2>কীভাবে আবেদন করবেন</h2>
 <p>কেনার ৭ দিনের মধ্যে <a href="/support">সাপোর্ট পেজ</a> থেকে অর্ডার নম্বর আর সমস্যার বিবরণ দিয়ে টিকিট খুলুন। আমরা সাধারণত ২ কার্যদিবসের মধ্যে উত্তর দিই। রিফান্ড মঞ্জুর হলে যে মাধ্যমে পেমেন্ট করেছিলেন (bKash, Nagad, কার্ড ইত্যাদি) সেখানেই ৭ থেকে ১০ কার্যদিবসের মধ্যে টাকা ফেরত যায়, আর প্রোডাক্টের অ্যাক্সেস বন্ধ হয়ে যায়।</p>
 BN, <<<'EN'
-<p>Every ShebaFile product is digital: the download link or course access is e-mailed right after payment. This page explains when you can get your money back.</p>
+<p>Every Cheap Deals product is digital: the download link or course access is e-mailed right after payment. This page explains when you can get your money back.</p>
 <h2>You get a full refund when</h2>
 <ul>
 <li>You did not receive the product or access within 24 hours of a successful payment and we could not fix it.</li>
@@ -100,7 +100,7 @@ BN, <<<'EN'
 <p>To see, correct or delete your data or account, contact us on the <a href="/support">support page</a>. We keep data only as long as needed, including records the law requires (orders and accounts).</p>
 EN],
             'terms-and-conditions' => [['bn' => 'শর্তাবলি', 'en' => 'Terms and conditions'], <<<'BN'
-<p>ShebaFile.com ব্যবহার বা কেনাকাটা করলে আপনি নিচের শর্তগুলো মেনে নিচ্ছেন।</p>
+<p>cheapdeals.live ব্যবহার বা কেনাকাটা করলে আপনি নিচের শর্তগুলো মেনে নিচ্ছেন।</p>
 <h2>প্রোডাক্ট ও লাইসেন্স</h2>
 <ul>
 <li>প্রতিটি প্রোডাক্ট শুধু আপনার নিজের বা আপনার প্রতিষ্ঠানের ব্যবহারের জন্য। ফাইল, কোর্স বা লাইসেন্স কী আবার বিক্রি, শেয়ার বা অনলাইনে প্রকাশ করা যাবে না।</li>
@@ -116,11 +116,11 @@ EN],
 <h2>অ্যাকাউন্ট</h2>
 <p>অ্যাকাউন্টের পাসওয়ার্ড গোপন রাখা আপনার দায়িত্ব। অপব্যবহার, শেয়ারিং বা প্রতারণা ধরা পড়লে আমরা অ্যাকাউন্ট বা অ্যাক্সেস বন্ধ করতে পারি।</p>
 <h2>দায় সীমা</h2>
-<p>প্রোডাক্ট "যেমন আছে" ভিত্তিতে দেওয়া হয়। কোনো প্রোডাক্ট ব্যবহারের ফলে পরোক্ষ ক্ষতির দায় ShebaFile নেয় না; সর্বোচ্চ দায় ওই প্রোডাক্টের দামের সমান। রিফান্ডের নিয়ম <a href="/refund-policy">রিফান্ড পলিসিতে</a>।</p>
+<p>প্রোডাক্ট "যেমন আছে" ভিত্তিতে দেওয়া হয়। কোনো প্রোডাক্ট ব্যবহারের ফলে পরোক্ষ ক্ষতির দায় Cheap Deals নেয় না; সর্বোচ্চ দায় ওই প্রোডাক্টের দামের সমান। রিফান্ডের নিয়ম <a href="/refund-policy">রিফান্ড পলিসিতে</a>।</p>
 <h2>পরিবর্তন ও আইন</h2>
 <p>এই শর্তাবলি সময়ে সময়ে বদলাতে পারে; নতুন সংস্করণ এই পেজে থাকবে। এই শর্তাবলি বাংলাদেশের আইন অনুযায়ী পরিচালিত।</p>
 BN, <<<'EN'
-<p>By using ShebaFile.com or buying from it, you agree to the terms below.</p>
+<p>By using cheapdeals.live or buying from it, you agree to the terms below.</p>
 <h2>Products and licence</h2>
 <ul>
 <li>Every product is for your own or your organisation's use only. Files, courses and licence keys may not be resold, shared or published online.</li>
@@ -136,7 +136,7 @@ BN, <<<'EN'
 <h2>Accounts</h2>
 <p>You are responsible for keeping your password secret. We may close an account or remove access in case of abuse, sharing or fraud.</p>
 <h2>Liability</h2>
-<p>Products are provided "as is". ShebaFile is not liable for indirect loss from using a product; our total liability is limited to the price paid for that product. Refunds follow the <a href="/refund-policy">refund policy</a>.</p>
+<p>Products are provided "as is". Cheap Deals is not liable for indirect loss from using a product; our total liability is limited to the price paid for that product. Refunds follow the <a href="/refund-policy">refund policy</a>.</p>
 <h2>Changes and law</h2>
 <p>These terms may change from time to time; the current version is always on this page. They are governed by the laws of Bangladesh.</p>
 EN],

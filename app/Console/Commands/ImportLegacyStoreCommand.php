@@ -19,11 +19,11 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * ONE-TIME move of the old WooCommerce shop (shebafile.com) into this site:
+ * ONE-TIME move of the old WooCommerce shop (cheapdeals.live) into this site:
  * products, categories, tags, customers and orders with their original statuses.
  *
  *   php artisan shebafile:import-legacy --products=/path/wc-products.csv --orders=/path/orders_full.csv \
- *       [--wp-uploads=~/domains/shebafile.com/public_html_old/wp-content/uploads] [--dry-run]
+ *       [--wp-uploads=~/domains/cheapdeals.live/public_html_old/wp-content/uploads] [--dry-run]
  *
  * - Sends no e-mail of any kind (mail is switched to the "array" driver while it runs).
  * - Imported customers get no password; they sign in with Google/Facebook or "Forgot password".

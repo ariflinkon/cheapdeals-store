@@ -122,7 +122,7 @@ class CheckoutTest extends TestCase
         $this->assertSame('500.00', $order->total);
         $this->assertSame('karim@example.com', $order->customer_email);
         $this->assertSame('+8801712345678', $order->customer_phone);
-        $this->assertSame('SF'.(100000 + $order->id), $order->number);
+        $this->assertSame('CD'.(100000 + $order->id), $order->number);
         $this->assertSame('pending', $payment->status);
         $this->assertGreaterThanOrEqual(10, strlen($payment->merchant_transaction_id));
 

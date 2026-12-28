@@ -65,7 +65,7 @@
                                         @endforeach
                                     </select>
                                 @else
-                                    <input class="f" id="order_number" name="order_number" value="{{ $oldOrder }}" maxlength="40" placeholder="SF-…">
+                                    <input class="f" id="order_number" name="order_number" value="{{ $oldOrder }}" maxlength="40" placeholder="CD…">
                                 @endif
                             </div>
                             <div class="fld"><label class="l" for="subject">{{ __('store.ct.subject') }}</label><input class="f" id="subject" name="subject" value="{{ old('subject') }}" required minlength="4" maxlength="190"></div>

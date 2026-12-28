@@ -57,7 +57,7 @@ class CatalogAdminTest extends TestCase
     public function test_new_orders_get_a_running_number(): void
     {
         $order = Order::create(['total' => 500, 'customer_email' => 'a@example.com']);
-        $this->assertSame('SF'.(100000 + $order->id), $order->fresh()->number);
+        $this->assertSame('CD'.(100000 + $order->id), $order->fresh()->number);
     }
 
     public function test_catalog_and_order_screens_render(): void

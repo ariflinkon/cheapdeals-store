@@ -130,7 +130,7 @@ class EmailTemplatesAndOrderMailTest extends TestCase
                 && str_contains($html, $password)
                 && str_contains($html, 'karim@example.com')
                 && str_contains($html, route('login'))
-                && str_contains($html, 'shebafile-logo-email.png')
+                && str_contains($html, 'cheapdeals-logo-email.png')
                 && strlen($html) < 40 * 1024;
         });
     }
@@ -179,7 +179,7 @@ class EmailTemplatesAndOrderMailTest extends TestCase
     public function test_layout_styles_store_default_and_per_template_override(): void
     {
         $order = $this->guestCheckout();
-        $marks = ['classic' => 'border-top:3px solid #771095', 'banner' => 'shebafile-logo-email-white.png', 'minimal' => 'max-width:560px', 'receipt' => '2px dashed #E4DCEF', 'colored' => 'background:#771095', 'midnight' => 'background:#1B1356', 'lavender' => 'max-width:600px;background:#F6F3FB', 'framed' => 'border:2px solid #1B1356', 'stripe' => 'width:6px;background:#771095',
+        $marks = ['classic' => 'border-top:3px solid #771095', 'banner' => 'cheapdeals-logo-email-white.png', 'minimal' => 'max-width:560px', 'receipt' => '2px dashed #E4DCEF', 'colored' => 'background:#771095', 'midnight' => 'background:#1B1356', 'lavender' => 'max-width:600px;background:#F6F3FB', 'framed' => 'border:2px solid #1B1356', 'stripe' => 'width:6px;background:#771095',
             'spotlight' => 'height:3px;line-height:3px', 'headline' => 'font-size:24px;line-height:32px', 'edge' => 'padding:26px 16px 20px;border-bottom:4px solid #771095'];
         foreach ($marks as $style => $mark) {
             app(Settings::class)->set('mail.template_style', $style);
@@ -207,7 +207,7 @@ class EmailTemplatesAndOrderMailTest extends TestCase
         app(Settings::class)->set('mail.template_menu', true);
         $html = BrandedMail::render((new OrderFailed($order))->toMail(new AnonymousNotifiable));
         $this->assertStringContainsString('background:#17114A', $html);
-        $this->assertStringContainsString('shebafile-logo-email-white.png', $html);
+        $this->assertStringContainsString('cheapdeals-logo-email-white.png', $html);
         $this->assertStringNotContainsString('color:#1B1356', $html);
         $this->assertStringContainsString(route('shop'), $html);
     }

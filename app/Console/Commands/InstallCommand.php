@@ -15,7 +15,7 @@ use function Laravel\Prompts\text;
 
 /**
  * One-time setup on a new server (Hostinger SSH or local):
- *   php artisan shebafile:install --email=you@shebafile.com --name="Your Name"
+ *   php artisan shebafile:install --email=you@cheapdeals.live --name="Your Name"
  * Creates the app key if missing, runs migrations, seeds roles + currencies and
  * creates (or promotes) the first admin account.
  */
@@ -26,7 +26,7 @@ class InstallCommand extends Command
         {--name= : Admin name}
         {--password= : Admin password (prompted when omitted)}';
 
-    protected $description = 'Install ShebaFile: migrate, seed roles and currencies, create the first admin';
+    protected $description = 'Install Cheap Deals: migrate, seed roles and currencies, create the first admin';
 
     public function handle(): int
     {
@@ -42,7 +42,7 @@ class InstallCommand extends Command
         $this->call('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true]);
 
         $email = strtolower(trim($this->option('email') ?: text('Admin e-mail', required: true)));
-        $name = $this->option('name') ?: text('Admin name', default: 'ShebaFile Admin');
+        $name = $this->option('name') ?: text('Admin name', default: 'Cheap Deals Admin');
 
         $user = User::withTrashed()->where('email', $email)->first();
         if (! $user) {

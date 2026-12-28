@@ -61,7 +61,7 @@ class MailSettings extends SettingsPage
     public static function driverDescriptions(): array
     {
         return [
-            'smtp' => __('Recommended. Sends through your own mailbox (e.g. hello@shebafile.com on Hostinger), signed with your domain\'s DKIM. Best inbox rate, no extra cost.'),
+            'smtp' => __('Recommended. Sends through your own mailbox (e.g. hello@cheapdeals.live on Hostinger), signed with your domain\'s DKIM. Best inbox rate, no extra cost.'),
             'php' => __('The hosting sends it directly, like a fresh WordPress site. No password needed, but more often lands in spam: use only with SPF, DKIM and DMARC set.'),
             'providers' => __('Uses the first provider in your order that is under its daily, monthly and contact limits. When one reaches a limit or answers with a quota error, e-mail goes through the next. Verify your domain in each provider first.'),
             'env' => __('Uses MAIL_* from the .env file.'),
@@ -82,7 +82,7 @@ class MailSettings extends SettingsPage
                     ->helperText(__('Tip: keep order e-mail on your own server and send campaigns through the API providers, so a campaign never slows or blocks order e-mail.')),
             ]),
             Section::make(__('Your mailbox (SMTP)'))->columns(3)->visible($uses('smtp'))
-                ->description(__('Hostinger: hPanel → Emails → create hello@shebafile.com, then use smtp.hostinger.com, port 465, SSL and that mailbox\'s password.'))
+                ->description(__('Hostinger: hPanel → Emails → create hello@cheapdeals.live, then use smtp.hostinger.com, port 465, SSL and that mailbox\'s password.'))
                 ->schema([
                     TextInput::make('host')->label(__('SMTP server'))->placeholder('smtp.hostinger.com')->required($uses('smtp')),
                     Select::make('scheme')->label(__('Security'))->native(false)->selectablePlaceholder(false)

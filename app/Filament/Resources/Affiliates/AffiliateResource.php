@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rules\Unique;
 use UnitEnum;
 
-/** People who promote ShebaFile: approve applications, set rates, see what they earned. */
+/** People who promote Cheap Deals: approve applications, set rates, see what they earned. */
 class AffiliateResource extends Resource
 {
     use AuthorizesWithPermissions;

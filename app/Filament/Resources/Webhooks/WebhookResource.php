@@ -83,7 +83,7 @@ class WebhookResource extends Resource
                     ->options(['*' => __('Everything (all events)')] + collect(Webhook::EVENTS)->mapWithKeys(fn ($e) => [$e => $e])->all()),
             ]),
             Section::make(__('Signing secret'))->visibleOn('edit')
-                ->description(__('Every request has the header X-ShebaFile-Signature: t=<time>,v1=<HMAC-SHA256 of "<time>.<body>" with this secret>.'))
+                ->description(__('Every request has the header X-CheapDeals-Signature: t=<time>,v1=<HMAC-SHA256 of "<time>.<body>" with this secret>.'))
                 ->schema([
                     TextInput::make('secret')->hiddenLabel()->readOnly()->password()->revealable()->dehydrated(false)
                         ->formatStateUsing(fn (?Webhook $record) => $record?->secret),

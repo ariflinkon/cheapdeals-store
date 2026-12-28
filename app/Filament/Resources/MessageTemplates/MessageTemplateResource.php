@@ -140,7 +140,7 @@ class MessageTemplateResource extends Resource
             'site_url' => url('/'), 'coupon' => 'TEST10', 'product' => 'Sample product', 'product_url' => url('/'), 'order_number' => '10001',
             'order_total' => money(1500, 'BDT', false), 'pay_url' => url('/'), 'cart_url' => url('/cart'), 'downloads_url' => url('/'),
             'review_url' => url('/'), 'expires_on' => now()->addWeek()->translatedFormat('j F Y'), 'unsubscribe_url' => url('/'),
-            'order_url' => url('/'), 'login_email' => $to, 'default_password' => 'Sheba123456', 'set_password_url' => url('/'),
+            'order_url' => url('/'), 'login_email' => $to, 'default_password' => 'Deals123456', 'set_password_url' => url('/'),
         ];
     }
 

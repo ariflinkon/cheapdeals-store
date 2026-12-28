@@ -33,9 +33,9 @@ class ManageEmailTemplates extends ManageRecords
         return [
             ActionGroup::make([
                 Action::make('exportJson')->label(__('Export all (JSON)'))->icon('heroicon-o-arrow-down-tray')
-                    ->action(fn () => response()->streamDownload(fn () => print ($transfer()->export()), 'shebafile-email-templates-'.$date().'.json', ['Content-Type' => 'application/json'])),
+                    ->action(fn () => response()->streamDownload(fn () => print ($transfer()->export()), 'cheapdeals-email-templates-'.$date().'.json', ['Content-Type' => 'application/json'])),
                 Action::make('sampleJson')->label(__('Download sample JSON'))->icon('heroicon-o-document-arrow-down')
-                    ->action(fn () => response()->streamDownload(fn () => print ($transfer()->sample()), 'shebafile-email-templates-sample.json', ['Content-Type' => 'application/json'])),
+                    ->action(fn () => response()->streamDownload(fn () => print ($transfer()->sample()), 'cheapdeals-email-templates-sample.json', ['Content-Type' => 'application/json'])),
             ])->label(__('Export'))->icon('heroicon-o-arrow-down-tray')->button()->color('gray'),
 
             Action::make('import')->label(__('Import'))->icon('heroicon-o-arrow-up-tray')->color('gray')

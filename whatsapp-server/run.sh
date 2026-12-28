@@ -1,6 +1,6 @@
 #!/bin/sh
 # Keeps the built-in WhatsApp server(s) running. An hPanel cron job runs this every minute:
-#   /bin/sh /home/<user>/domains/shebafile.com/shebafile/whatsapp-server/run.sh
+#   /bin/sh /home/<user>/domains/cheapdeals.live/cheapdeals/whatsapp-server/run.sh
 # The website (php artisan shebafile:whatsapp) prepares storage/app/whatsapp/<id>/ with config.json and an "enabled"
 # file; this script starts Node for each enabled folder that is not running, or restarts one that stopped answering.
 # PHP on shared hosting may not start processes, so this is plain shell.

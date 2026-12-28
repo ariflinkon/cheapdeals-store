@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\URL;
 
 /**
  * Sign-in details for accounts made at checkout. The customer's e-mail is the username and a simple password is
- * generated ("Sheba" + 6 digits). Only its hash is the password; the order keeps an encrypted copy so the thank-you
+ * generated ("Deals" + 6 digits). Only its hash is the password; the order keeps an encrypted copy so the thank-you
  * page and the order e-mail can show it until the customer chooses their own (then the copy is removed).
  */
 class OrderCredentials
@@ -24,7 +24,7 @@ class OrderCredentials
     /** Simple to type, meets Password::defaults() (8+ characters, letters and numbers), not guessable from the order. */
     public static function generate(): string
     {
-        return 'Sheba'.random_int(100000, 999999);
+        return 'Deals'.random_int(100000, 999999);
     }
 
     public static function encrypt(string $password): string

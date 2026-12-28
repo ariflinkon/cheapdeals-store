@@ -58,7 +58,7 @@ return [
         'failed' => 'Could not sign you in with :provider. Please try again.',
         'no_email' => ':provider did not share your e-mail address. Please allow e-mail access or sign up with e-mail.',
         'linked' => 'Your :provider account is now linked.',
-        'linked_elsewhere' => 'This :provider account is already linked to another ShebaFile account.',
+        'linked_elsewhere' => 'This :provider account is already linked to another Cheap Deals account.',
     ],
     'blocked' => 'This account cannot be used here. Please contact support.',
     'suspended' => 'Your account is suspended. Please contact support.',

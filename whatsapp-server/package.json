@@ -2,7 +2,7 @@
   "name": "shebafile-whatsapp-server",
   "private": true,
   "version": "1.0.0",
-  "description": "ShebaFile WhatsApp server: links one WhatsApp number and sends the site's WhatsApp messages (docs/whatsapp-gateway-api.md).",
+  "description": "Cheap Deals WhatsApp server: links one WhatsApp number and sends the site's WhatsApp messages (docs/whatsapp-gateway-api.md).",
   "type": "module",
   "engines": {
     "node": ">=20"

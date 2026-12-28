@@ -212,7 +212,7 @@ Route::middleware('auth:web')->group(function () {
 | Static pages (/about, /privacy-policy, ...). Fallback = only when no other route matched,
 | so pages never hide a real route; unknown slugs are a plain 404.
 */
-// Products live at shebafile.com/{slug}. Registered after every other route, so it never hides one;
+// Products live at cheapdeals.live/{slug}. Registered after every other route, so it never hides one;
 // a slug that is not a product is handed to the static page (or the 404 handler).
 Route::get('/{slug}', [ProductController::class, 'show'])->where('slug', '[^/]+')->name('product.show');
 

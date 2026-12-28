@@ -1,4 +1,4 @@
-/* ShebaFile built-in tools: land, income tax, age, taka in words, construction cost, loan EMI. Runs only on /tools/* pages. */
+/* Cheap Deals built-in tools: land, income tax, age, taka in words, construction cost, loan EMI. Runs only on /tools/* pages. */
 (() => {
   const root = document.querySelector('[data-tool]');
   if (!root) return;

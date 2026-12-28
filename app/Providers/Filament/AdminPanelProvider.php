@@ -53,12 +53,12 @@ class AdminPanelProvider extends PanelProvider
             ->passwordReset()
             ->profile(EditProfile::class, isSimple: false)
             ->multiFactorAuthentication([
-                AppAuthentication::make()->recoverable()->brandName('ShebaFile'),
+                AppAuthentication::make()->recoverable()->brandName('Cheap Deals'),
                 EmailAuthentication::make()->codeNotification(AdminSignInCode::class),
             ], isRequired: true)
             ->defaultAvatarProvider(InitialsAvatarProvider::class)
-            ->brandName('ShebaFile Admin')
-            // White logo + "ShebaFile Admin" on the dark sidebar; the normal logo on the sign-in pages.
+            ->brandName('Cheap Deals Admin')
+            // White logo + "Cheap Deals Admin" on the dark sidebar; the normal logo on the sign-in pages.
             ->brandLogo(fn () => view('filament.admin.logo'))
             ->brandLogoHeight('auto')
             ->favicon(asset('favicon.ico'))

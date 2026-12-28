@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| ShebaFile application config
+| Cheap Deals application config
 |--------------------------------------------------------------------------
 | Static config lives here. Anything an admin can change at runtime lives in
 | the `settings` table and is read with setting('group.key'); the `defaults`
@@ -11,7 +11,7 @@
 
 return [
 
-    // Admin panel URL path: https://shebafile.com/{admin_path}
+    // Admin panel URL path: https://cheapdeals.live/{admin_path}
     'admin_path' => env('ADMIN_PATH', 'admin'),
 
     'base_currency' => 'BDT',
@@ -73,9 +73,9 @@ return [
     */
     'defaults' => [
         'general' => [
-            'site_name' => ['bn' => 'শেবাফাইল', 'en' => 'ShebaFile'],
+            'site_name' => ['bn' => 'চিপ ডিলস', 'en' => 'Cheap Deals'],
             'tagline' => ['bn' => 'বাংলাদেশের ডিজিটাল প্রোডাক্ট মার্কেটপ্লেস', 'en' => 'Digital products for Bangladesh and beyond'],
-            'support_email' => 'support@shebafile.com',
+            'support_email' => 'support@cheapdeals.live',
             'support_phone' => null,
             'whatsapp' => null,
             'address' => null,
@@ -141,8 +141,8 @@ return [
             'scheme' => 'smtps',
             'username' => null,
             'password' => null,
-            'from_address' => 'hello@shebafile.com',
-            'from_name' => 'ShebaFile',
+            'from_address' => 'hello@cheapdeals.live',
+            'from_name' => 'Cheap Deals',
             'reply_to' => null,
             // API providers: keys (encrypted) and, per provider, on/off, priority slot (1 = primary) and limits
             // (daily, monthly, unique contacts; 0 = no limit). Defaults come from EmailProviders::PROVIDERS.

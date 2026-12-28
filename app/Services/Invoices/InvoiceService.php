@@ -22,7 +22,7 @@ class InvoiceService
 
     public function filename(Order $order): string
     {
-        return 'ShebaFile-'.$this->number($order).'.pdf';
+        return 'CheapDeals-'.$this->number($order).'.pdf';
     }
 
     /** VAT inside the total when prices include VAT (Bangladesh: shown on the invoice, totals unchanged). */
@@ -70,7 +70,7 @@ class InvoiceService
     {
         $mpdf = $this->mpdf();
         $mpdf->SetTitle($this->number($order));
-        $mpdf->SetAuthor('ShebaFile');
+        $mpdf->SetAuthor('Cheap Deals');
         $mpdf->WriteHTML($this->html($order, $locale));
 
         return $mpdf->Output('', Destination::STRING_RETURN);
@@ -106,7 +106,7 @@ class InvoiceService
         if ($logo && Storage::disk('uploads')->exists($logo)) {
             return Storage::disk('uploads')->path($logo);
         }
-        $fallback = public_path('brand/shebafile-logo.png');
+        $fallback = public_path('brand/cheapdeals-logo.png');
 
         return is_file($fallback) ? $fallback : null;
     }

@@ -63,7 +63,7 @@ class Slug
     }
 
     /**
-     * Products and static pages share the root address (shebafile.com/{slug}), so a slug must be free in both
+     * Products and static pages share the root address (cheapdeals.live/{slug}), so a slug must be free in both
      * and must not be a store route (shop, cart, blog …).
      */
     public static function takenAtRoot(string $slug, ?Model $except = null): bool

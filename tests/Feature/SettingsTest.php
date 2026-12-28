@@ -22,10 +22,10 @@ class SettingsTest extends TestCase
     public function test_saving_one_key_keeps_the_others(): void
     {
         $settings = app(Settings::class);
-        $settings->setGroup('general', ['support_email' => 'a@shebafile.com', 'support_phone' => '0170']);
+        $settings->setGroup('general', ['support_email' => 'a@cheapdeals.live', 'support_phone' => '0170']);
         $settings->setGroup('general', ['support_phone' => '0180']);
 
-        $this->assertSame('a@shebafile.com', setting('general.support_email'));
+        $this->assertSame('a@cheapdeals.live', setting('general.support_email'));
         $this->assertSame('0180', setting('general.support_phone'));
     }
 

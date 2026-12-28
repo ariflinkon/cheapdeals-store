@@ -1,4 +1,4 @@
-# ShebaFile Digital Store
+# Cheap Deals Digital Store
 
 Digital product store for Bangladesh (and international buyers): courses, templates, PDFs, e-books, software, themes and plugins. Every product is a one-time purchase.
 
@@ -141,7 +141,7 @@ The storefront views are placeholders until the design references arrive.
   | GET | `/tickets?status=` | `tickets:read` |
   | GET | `/reports/sales?from=&to=` | `reports:read` |
 
-- **Webhooks** (*System → Webhooks*): signed JSON POSTs for `order.created`, `order.paid`, `order.refunded`, `order.cancelled`, `customer.created`, `subscriber.confirmed`, `ticket.created`, `ticket.replied`, `review.submitted`, `affiliate.applied`, `gift_card.issued` (or `*`). Header `X-ShebaFile-Signature: t=<unix>,v1=<hex HMAC-SHA256 of "<t>.<body>">`; also `X-ShebaFile-Event` and `X-ShebaFile-Delivery` (same id on a resend, to de-duplicate). Queued, retried 6 times over ~8 hours, switched off after 20 failures in a row; deliveries kept 30 days with *Send test* and *Send again*. In n8n use a *Webhook* trigger node; in Zapier *Webhooks by Zapier → Catch Hook*.
+- **Webhooks** (*System → Webhooks*): signed JSON POSTs for `order.created`, `order.paid`, `order.refunded`, `order.cancelled`, `customer.created`, `subscriber.confirmed`, `ticket.created`, `ticket.replied`, `review.submitted`, `affiliate.applied`, `gift_card.issued` (or `*`). Header `X-CheapDeals-Signature: t=<unix>,v1=<hex HMAC-SHA256 of "<t>.<body>">`; also `X-CheapDeals-Event` and `X-CheapDeals-Delivery` (same id on a resend, to de-duplicate). Queued, retried 6 times over ~8 hours, switched off after 20 failures in a row; deliveries kept 30 days with *Send test* and *Send again*. In n8n use a *Webhook* trigger node; in Zapier *Webhooks by Zapier → Catch Hook*.
 
 ## Phase 12: own SMS / WhatsApp gateway, e-mail drivers
 

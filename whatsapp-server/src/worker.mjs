@@ -1,11 +1,11 @@
 /**
- * ShebaFile WhatsApp server.
+ * Cheap Deals WhatsApp server.
  *
  * Links one WhatsApp number (as a "linked device", like WhatsApp Web) and sends the messages the website queues for
  * WhatsApp, using the same API as the SMS app (docs/sms-gateway-api.md, docs/whatsapp-gateway-api.md).
  *
  * Usage: node shebafile-wa.mjs <data-dir>
- *   <data-dir>/config.json  {"server":"https://shebafile.com","token":"gxsms_…"}  written by the website (php artisan shebafile:whatsapp)
+ *   <data-dir>/config.json  {"server":"https://cheapdeals.live","token":"gxsms_…"}  written by the website (php artisan shebafile:whatsapp)
  *   <data-dir>/auth/         the WhatsApp session (keep private: whoever has it can send as your number)
  *   <data-dir>/worker.pid, alive   process id and a heartbeat file the website's watchdog reads
  *
@@ -27,7 +27,7 @@ if (process.argv[2] === '--probe') {
     const { version, isLatest } = await fetchLatestBaileysVersion().catch(() => ({}));
     const { state } = await useMultiFileAuthState(tmp);
     const done = (msg, code) => { console.log(msg); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(code); };
-    const s = makeWASocket({ auth: state, logger: quietLog, browser: Browsers.ubuntu('ShebaFile'), ...(version ? { version } : {}) });
+    const s = makeWASocket({ auth: state, logger: quietLog, browser: Browsers.ubuntu('Cheap Deals'), ...(version ? { version } : {}) });
     s.ev.on('connection.update', ({ qr, connection, lastDisconnect }) => {
         if (qr) { try { s.end(undefined); } catch {} done(`OK: WhatsApp sent a QR (web version ${version?.join('.')}${isLatest ? '' : ', built-in'})`, 0); }
         if (connection === 'close') done(`FAILED: closed ${lastDisconnect?.error?.output?.statusCode || ''} ${lastDisconnect?.error?.message || ''}`, 1);
@@ -67,7 +67,7 @@ let revoked = false;
 async function call(endpoint, body = {}) {
     const res = await fetch(api + endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + config.token, 'User-Agent': 'ShebaFile-WhatsApp/' + VERSION },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + config.token, 'User-Agent': 'CheapDeals-WhatsApp/' + VERSION },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(30_000),
     });
@@ -196,7 +196,7 @@ async function connect() {
         ...(version ? { version } : {}),
         auth: state,
         logger: quiet,
-        browser: Browsers.ubuntu('ShebaFile'),
+        browser: Browsers.ubuntu('Cheap Deals'),
         markOnlineOnConnect: false,
         syncFullHistory: false,
         shouldSyncHistoryMessage: () => false,
@@ -335,7 +335,7 @@ for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) {
 }
 process.on('unhandledRejection', (e) => log('unhandled:', e?.message || e));
 
-log('ShebaFile WhatsApp server', VERSION, 'starting for', config.server);
+log('Cheap Deals WhatsApp server', VERSION, 'starting for', config.server);
 let lastBeat = 0;
 let nextPoll = 0;
 while (!stopping && !revoked) {

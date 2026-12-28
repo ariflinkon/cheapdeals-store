@@ -392,7 +392,7 @@ class ProductResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with('categories:id,name')->withCount('orderItems'))
             ->columns([
                 ImageColumn::make('thumbnail')->label('')->disk('uploads')->square()->imageSize(44)
-                    ->defaultImageUrl(asset('brand/shebafile-icon.webp')),
+                    ->defaultImageUrl(asset('brand/cheapdeals-icon.webp')),
                 TextColumn::make('name')->label(__('admin.common.name'))
                     ->getStateUsing(fn (Product $record) => t($record->name))
                     ->description(fn (Product $record) => $record->categories->map(fn ($c) => t($c->name))->join(', '))

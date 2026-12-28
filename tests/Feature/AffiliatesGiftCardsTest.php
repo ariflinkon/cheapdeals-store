@@ -233,7 +233,7 @@ class AffiliatesGiftCardsTest extends TestCase
         $this->get('/admin/affiliates')->assertSee('karim')->assertSee('100');
 
         Livewire::test(ManageGiftCards::class)
-            ->callAction('create', ['initial_value' => 250, 'recipient_email' => 'winner@example.com', 'sender_name' => 'ShebaFile'])
+            ->callAction('create', ['initial_value' => 250, 'recipient_email' => 'winner@example.com', 'sender_name' => 'Cheap Deals'])
             ->assertHasNoActionErrors();
         Notification::assertSentOnDemand(GiftCardIssued::class, fn ($n, $c, $to) => $to->routes['mail'] === 'winner@example.com');
 

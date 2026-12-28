@@ -155,7 +155,7 @@ class OutreachGatewayTest extends TestCase
         $m = new MarketingMessage(['channel' => 'whatsapp', 'recipient' => '01811111111']);
         $m->forceFill(['status' => 'sent'])->save();
         $this->gateway()->queue('01811111111', 'SMS only', 'marketing'); // not for the WhatsApp server
-        $wa = $this->gateway()->queue('01811111111', "ঈদ অফার\nshebafile.com", 'marketing', ['channel' => 'whatsapp', 'related' => $m]);
+        $wa = $this->gateway()->queue('01811111111', "ঈদ অফার\ncheapdeals.live", 'marketing', ['channel' => 'whatsapp', 'related' => $m]);
         $claim = $this->withToken($token)->postJson('/api/sms/v1/messages/claim')->json('messages');
         $this->assertSame([[$wa->uuid, 'whatsapp']], array_map(fn ($c) => [$c['id'], $c['channel']], $claim));
         $this->withToken($token)->postJson('/api/sms/v1/messages/report', ['reports' => [['id' => $wa->uuid, 'status' => 'read']]])->assertOk();

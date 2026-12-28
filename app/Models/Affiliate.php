@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-/** A customer who promotes ShebaFile for a commission on the sales they bring. */
+/** A customer who promotes Cheap Deals for a commission on the sales they bring. */
 class Affiliate extends Model
 {
     public const STATUSES = ['pending', 'active', 'suspended', 'rejected'];

@@ -1,7 +1,7 @@
 {{--
     Admin look, matched to the storefront (v2): Plus Jakarta Sans + Anek Bangla, small 4px corners,
     violet-tinted greys, and a narrow Midnight Indigo sidebar from the top of the page with the
-    white logo and "ShebaFile Admin" under it.
+    white logo and "Cheap Deals Admin" under it.
 --}}
 <style>
     :root {
