@@ -134,7 +134,7 @@ class ToolService
 
     /**
      * A pending order for an unlock ("unlock"), a plan ("plan:{id}") or exports only ("export"), paid through the
-     * store's gateway (EPS). Every option must cost something: a 0 ৳ order could never reach the gateway.
+     * store's gateway. Every option must cost something: a 0 ৳ order could never reach the gateway.
      */
     public function order(Tool $tool, User $user, string $option, Request $request): Order
     {

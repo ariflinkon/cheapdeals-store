@@ -17,7 +17,7 @@ return [
     'plan' => 'Plan',
     'plan_note' => 'Paid once, no auto-renewal',
     'buy' => 'Pay and unlock',
-    'pay_note' => 'Secure payment with EPS. Unlocked right after payment.',
+    'pay_note' => 'Secure payment. Unlocked right after payment.',
     'login_to_buy' => 'Sign in to buy',
     'access_until' => 'Unlocked until :date',
     'access_forever' => 'This tool is unlocked for you for good',

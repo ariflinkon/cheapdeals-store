@@ -58,6 +58,7 @@ return [
         'mail.mailtrap_key',
         'mail.resend_key',
         'locale.geo_api_key',
+        'payments.paystation_password',
         'payments.eps_password',
         'delivery.drive_service_account',
         'payments.eps_hash_key',
@@ -171,10 +172,17 @@ return [
             'multi_currency' => true,
         ],
 
-        // Payments: EPS is the only live gateway. "test" is a fake gateway for local development
+        // Payments: "gateway" is the one customers pay with (PayStation or EPS); if it is off or not set up,
+        // the other one is used. "test" is a fake gateway for local development
         // (it can never be used in production).
         'payments' => [
-            'gateway' => 'eps',
+            'gateway' => 'paystation',             // paystation | eps
+            'paystation_enabled' => false,
+            'paystation_mode' => 'sandbox',        // sandbox | live
+            'paystation_merchant_id' => null,
+            'paystation_password' => null,
+            'paystation_customer_pays_charge' => false, // true: the gateway fee is added on top of the price
+            'paystation_title' => ['bn' => 'বিকাশ, নগদ, রকেট, কার্ড (PayStation)', 'en' => 'bKash, Nagad, Rocket, cards (PayStation)'],
             'eps_enabled' => false,
             'eps_mode' => 'sandbox',        // sandbox | live
             'eps_merchant_id' => null,

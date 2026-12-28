@@ -61,7 +61,7 @@ class ViewOrder extends ViewRecord
             Action::make('refund')->label(__('Refund'))->icon('heroicon-o-receipt-refund')->color('danger')
                 ->visible(fn (Order $record) => $record->isPaid() && (float) $record->total - (float) $record->refunded_total > 0)
                 ->authorize(fn () => auth('admin')->user()?->can('orders.refund'))
-                ->modalDescription(__('Record money you have given back (through EPS, bKash or the bank). The full amount marks the order refunded and removes all access; a smaller amount keeps the order and removes access only to the items you tick.'))
+                ->modalDescription(__('Record money you have given back (through the gateway, bKash or the bank). The full amount marks the order refunded and removes all access; a smaller amount keeps the order and removes access only to the items you tick.'))
                 ->fillForm(fn (Order $record) => ['amount' => round((float) $record->total - (float) $record->refunded_total, 2)])
                 ->schema([
                     TextInput::make('amount')->label(__('Amount'))->numeric()->prefix('৳')->required()->minValue(1)

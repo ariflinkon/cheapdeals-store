@@ -3,6 +3,7 @@
 namespace App\Payments;
 
 use App\Payments\Gateways\EpsGateway;
+use App\Payments\Gateways\PayStationGateway;
 use App\Payments\Gateways\TestGateway;
 use InvalidArgumentException;
 
@@ -10,6 +11,7 @@ class PaymentManager
 {
     /** @var array<string, class-string<PaymentGateway>> */
     protected array $gateways = [
+        'paystation' => PayStationGateway::class,
         'eps' => EpsGateway::class,
         'test' => TestGateway::class,
     ];
@@ -34,6 +36,6 @@ class PaymentManager
     {
         $available = $this->available();
 
-        return $available[setting('payments.gateway', 'eps')] ?? (reset($available) ?: null);
+        return $available[setting('payments.gateway', 'paystation')] ?? (reset($available) ?: null);
     }
 }

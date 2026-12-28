@@ -403,7 +403,7 @@
                                     @case('pay')
                                         @php($pay = \App\Support\CheckoutLayout::paymentBanner())
                                         <div class="ofb paycard" style="{{ $blk($b) }}">
-                                            <span class="payimg"><img class="paywith" src="{{ $pay['image'] }}" width="1600" height="276" alt="{{ $pay['text'] ?: 'EPS: bKash, Nagad, Rocket, Visa, Mastercard' }}" loading="lazy"></span>
+                                            <span class="payimg"><img class="paywith" src="{{ $pay['image'] }}" width="1600" height="276" alt="{{ $pay['text'] ?: 'bKash, Nagad, Rocket, Visa, Mastercard' }}" loading="lazy"></span>
                                             @if ($pay['text'])<span class="paytxt"><x-ico n="shield"/>{{ $pay['text'] }}</span>@endif
                                         </div>
                                         @break

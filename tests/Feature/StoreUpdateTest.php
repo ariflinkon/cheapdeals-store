@@ -277,7 +277,7 @@ class StoreUpdateTest extends TestCase
         $this->assertSame('বিকাশ দিয়ে দিন', CheckoutLayout::paymentBanner('bn')['text']);
         app(Settings::class)->set('checkout.show_payment_banner_text', false);
         $this->assertNull(CheckoutLayout::paymentBanner()['text']);
-        $this->assertSame(CheckoutLayout::DEFAULT_PAY_IMAGE, CheckoutLayout::paymentBanner()['image']);
+        $this->assertSame('/store/img/pay/checkout-pay-with-methods.webp', CheckoutLayout::paymentBanner()['image']);
         app(Settings::class)->set('checkout.template', 'nope');
         $this->assertSame('modern_split', CheckoutLayout::template());
     }

@@ -1,4 +1,4 @@
-{{-- Buy options for a paid tool: one-time unlock and 1/3/6-month plans (paid once through EPS). Needs $tool, $unlockLabel. --}}
+{{-- Buy options for a paid tool: one-time unlock and 1/3/6-month plans (paid once through the payment gateway). Needs $tool, $unlockLabel. --}}
 @if ($tool->isForSale())
     @auth('web')
         <form method="post" action="{{ route('tools.buy', $tool) }}" class="tbuy">

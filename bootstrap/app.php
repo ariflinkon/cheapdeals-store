@@ -45,7 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Payment gateways post back without a CSRF token; they are verified server-side instead.
         // Mail providers' one-click unsubscribe posts without one too (the link is signed).
-        $middleware->preventRequestForgery(except: ['payment/*/return/*', 'payment/*/ipn', 'webhooks/*', 'm/unsubscribe/*']);
+        $middleware->preventRequestForgery(except: ['payment/*/return/*', 'payment/*/callback/*', 'payment/*/ipn', 'webhooks/*', 'm/unsubscribe/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

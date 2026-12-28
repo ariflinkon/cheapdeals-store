@@ -125,7 +125,7 @@ php artisan shebafile:import-legacy \
 | Settings → Currencies | USD-এর আসল এক্সচেঞ্জ রেট (১ USD = কত টাকা) |
 | Settings → Login | Google ও Facebook অ্যাপের Client ID/Secret; পেজে দেখানো রিডাইরেক্ট URI ওই অ্যাপে বসান |
 | Settings → E-mail | SMTP (না দিলে `.env` ব্যবহার হবে), "Send test e-mail" দিয়ে যাচাই |
-| Settings → Payments | EPS-এর Merchant ID, Store ID, User name, Password, Hash key। প্রথমে Sandbox মোডে "Test EPS connection" ও একটা টেস্ট অর্ডার, তারপর Live |
+| Settings → Payments | "Customers pay with" = PayStation। PayStation-এর Merchant ID ও Password দিন, Sandbox মোডে "Test PayStation connection" ও একটা টেস্ট অর্ডার, তারপর Live। পেজে দেখানো IPN URL-টা PayStation-কে পাঠান। EPS ব্যবহার করলে: EPS-এর Merchant ID, Store ID, User name, Password, Hash key। প্রথমে Sandbox মোডে "Test EPS connection" ও একটা টেস্ট অর্ডার, তারপর Live |
 | Settings → Checkout | পেমেন্ট না হলে কত ঘণ্টা পর অর্ডার বাতিল, মোবাইল নম্বর বাধ্যতামূলক কিনা, শর্তাবলি পেজ |
 | Settings → Delivery | ইমেইলের ডাউনলোড লিংক কত দিন কাজ করবে (ডিফল্ট ৩০), প্রতিটি ফাইলের লিংক কত মিনিট (ডিফল্ট ৬০), লাইসেন্স কী-এর শুরুর অক্ষর |
 | Settings → Courses | ভিডিওর উপর শিক্ষার্থীর ইমেইল, সার্টিফিকেট, Bunny Stream (ঐচ্ছিক: Library ID ও Token key) |
@@ -162,7 +162,7 @@ php artisan up
 4. `php artisan shebafile:install --email=you@cheapdeals.live`, then `php artisan optimize`. Staff must set up 2FA at first sign-in.
 5. Cron every minute: `php artisan schedule:run` (drains the database queue; no daemon needed).
 5a. One-time import of the old WooCommerce shop (no e-mails are sent): put the two CSVs in `~/import/`, run `php artisan shebafile:import-legacy --products=~/import/wc-products.csv --orders=~/import/orders_full.csv --wp-uploads=~/domains/cheapdeals.live/public_html_old/wp-content/uploads` (add `--dry-run` to preview), then delete the CSVs. The import also gives the old paid orders download access (counted from the import day, no e-mails); re-run `php artisan shebafile:grant-access` after adding files to products.
-6. In `/admin`: General, Language & currency, Currencies (real USD rate), Login (Google/Facebook keys), E-mail, Payments (EPS credentials: test in Sandbox with "Test EPS connection" and one order, then switch to Live), Checkout.
+6. In `/admin`: General, Language & currency, Currencies (real USD rate), Login (Google/Facebook keys), E-mail, Payments (PayStation merchant ID and password, or EPS credentials: test in Sandbox with the "Test connection" button and one order, then switch to Live), Checkout.
 7. Cloudflare in front is recommended (free country header, CDN).
 
 ## Speed checklist (after every deploy)

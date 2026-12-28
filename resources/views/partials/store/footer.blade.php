@@ -97,8 +97,8 @@
             </div>
         </div>
         <div class="epsf">
-            <img class="eps-dl" src="/store/img/pay/footer-desktop-dark.webp" width="2800" height="144" alt="EPS: bKash, Nagad, Rocket, Visa, Mastercard" loading="lazy">
-            <img class="eps-ml" src="/store/img/pay/footer-mobile-dark.webp" width="1600" height="281" alt="EPS: bKash, Nagad, Rocket, Visa, Mastercard" loading="lazy">
+            <img class="eps-dl" src="{{ \App\Support\CheckoutLayout::payImage('footer-desktop-dark') }}" width="2800" height="144" alt="bKash, Nagad, Rocket, Visa, Mastercard" loading="lazy">
+            <img class="eps-ml" src="{{ \App\Support\CheckoutLayout::payImage('footer-mobile-dark') }}" width="1600" height="281" alt="bKash, Nagad, Rocket, Visa, Mastercard" loading="lazy">
         </div>
         <div class="bot">
             <span>&copy;{{ bn_digits(date('Y')) }} cheapdeals.live. {{ __('store.footer.rights') }}</span>

@@ -63,7 +63,7 @@ class CheckoutSettings extends SettingsPage
                         ->placeholder(__('checkout.payment_banner_default', [], 'en'))->visible(fn (Get $get) => (bool) $get('show_payment_banner_text')),
                     FileUpload::make('payment_banner_image')->label(__('Payment picture'))->columnSpanFull()->image()
                         ->disk('uploads')->directory('checkout')->maxSize(1024)->acceptedFileTypes(['image/webp', 'image/png', 'image/jpeg'])
-                        ->helperText(__('Optional. Empty uses the EPS picture (bKash, Nagad, Rocket, cards). Wide image, about 1600 × 276.')),
+                        ->helperText(__('Optional. Empty uses the default picture of the gateway (bKash, Nagad, Rocket, cards). Wide image, about 1600 × 276.')),
                 ]),
             Section::make(__('Product page order form'))
                 ->description(__('Arrange the order form. Phones can use a different arrangement than computers. A product can choose its own in its Linked products tab.'))

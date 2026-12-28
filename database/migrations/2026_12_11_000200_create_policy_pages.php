@@ -68,7 +68,7 @@ EN],
 <li>অ্যাকাউন্ট খুললে: লগইনের তথ্য; Google বা Facebook দিয়ে লগইন করলে শুধু নাম আর ইমেইল।</li>
 <li>সাইট ব্যবহারের তথ্য: কোন পেজ দেখেছেন, ডিভাইস ও ব্রাউজার, কুকি।</li>
 </ul>
-<p>কার্ড বা মোবাইল ব্যাংকিংয়ের তথ্য আমরা দেখি বা রাখি না; পেমেন্ট হয় EPS পেমেন্ট গেটওয়ের নিরাপদ পেজে।</p>
+<p>কার্ড বা মোবাইল ব্যাংকিংয়ের তথ্য আমরা দেখি বা রাখি না; পেমেন্ট হয় পেমেন্ট গেটওয়ের নিরাপদ পেজে।</p>
 <h2>তথ্য যে কাজে লাগে</h2>
 <ul>
 <li>প্রোডাক্ট ও অ্যাক্সেস ইমেইলে পাঠাতে, ইনভয়েস দিতে আর সাপোর্ট দিতে।</li>
@@ -76,7 +76,7 @@ EN],
 <li>সাইট উন্নত করতে আর প্রতারণা ঠেকাতে।</li>
 </ul>
 <h2>কার সাথে শেয়ার হয়</h2>
-<p>আমরা আপনার তথ্য বিক্রি করি না। শুধু পেমেন্ট (EPS), ইমেইল পাঠানো এবং বিজ্ঞাপনের ফলাফল মাপার সেবার (যেমন Meta, Google) সাথে যতটুকু দরকার ততটুকু শেয়ার হয়, অথবা আইন অনুযায়ী বাধ্য হলে।</p>
+<p>আমরা আপনার তথ্য বিক্রি করি না। শুধু পেমেন্ট গেটওয়ে, ইমেইল পাঠানো এবং বিজ্ঞাপনের ফলাফল মাপার সেবার (যেমন Meta, Google) সাথে যতটুকু দরকার ততটুকু শেয়ার হয়, অথবা আইন অনুযায়ী বাধ্য হলে।</p>
 <h2>আপনার অধিকার</h2>
 <p>নিজের তথ্য দেখতে, ঠিক করতে বা অ্যাকাউন্ট মুছে ফেলতে <a href="/support">সাপোর্ট পেজে</a> যোগাযোগ করুন। আইনগতভাবে যতদিন রাখা দরকার (যেমন অর্ডার ও হিসাবের রেকর্ড) ততদিনই তথ্য রাখা হয়।</p>
 BN, <<<'EN'
@@ -87,7 +87,7 @@ BN, <<<'EN'
 <li>When you create an account: your login details; with Google or Facebook login, only your name and e-mail.</li>
 <li>How you use the site: pages viewed, device and browser, cookies.</li>
 </ul>
-<p>We never see or store card or mobile-banking details: payment happens on the secure page of the EPS payment gateway.</p>
+<p>We never see or store card or mobile-banking details: payment happens on the secure page of the payment gateway.</p>
 <h2>How we use it</h2>
 <ul>
 <li>To deliver your products and access by e-mail, send invoices and give support.</li>
@@ -95,7 +95,7 @@ BN, <<<'EN'
 <li>To improve the site and prevent fraud.</li>
 </ul>
 <h2>Who we share it with</h2>
-<p>We do not sell your data. We share only what is needed with payment (EPS), e-mail delivery and ad-measurement services (such as Meta and Google), or when the law requires it.</p>
+<p>We do not sell your data. We share only what is needed with the payment gateway, e-mail delivery and ad-measurement services (such as Meta and Google), or when the law requires it.</p>
 <h2>Your rights</h2>
 <p>To see, correct or delete your data or account, contact us on the <a href="/support">support page</a>. We keep data only as long as needed, including records the law requires (orders and accounts).</p>
 EN],
@@ -110,7 +110,7 @@ EN],
 <h2>দাম ও পেমেন্ট</h2>
 <ul>
 <li>সব দাম বাংলাদেশি টাকায়; অন্য মুদ্রায় দেখানো দাম শুধু ধারণার জন্য।</li>
-<li>পেমেন্ট হয় EPS-এর মাধ্যমে; পেমেন্ট যাচাই হওয়ার পরেই অর্ডার নিশ্চিত হয়।</li>
+<li>পেমেন্ট হয় অনলাইন পেমেন্ট গেটওয়ের মাধ্যমে; পেমেন্ট যাচাই হওয়ার পরেই অর্ডার নিশ্চিত হয়।</li>
 <li>অফার ও কুপনের শর্ত তার পেজে লেখা থাকে এবং যেকোনো সময় শেষ হতে পারে।</li>
 </ul>
 <h2>অ্যাকাউন্ট</h2>
@@ -130,7 +130,7 @@ BN, <<<'EN'
 <h2>Prices and payment</h2>
 <ul>
 <li>All prices are in Bangladeshi taka; prices shown in other currencies are estimates only.</li>
-<li>Payment is made through EPS; an order is confirmed only after the payment is verified.</li>
+<li>Payment is made through an online payment gateway; an order is confirmed only after the payment is verified.</li>
 <li>Offers and coupons have their own conditions and may end at any time.</li>
 </ul>
 <h2>Accounts</h2>

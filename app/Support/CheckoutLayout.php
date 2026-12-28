@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Product;
+use App\Payments\PaymentManager;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -28,7 +29,16 @@ class CheckoutLayout
     /** Designs of the checkout page (Admin → Settings → Checkout → Checkout design). */
     public const TEMPLATES = ['modern_split', 'minimal_single', 'stepped_card', 'compact_express'];
 
-    public const DEFAULT_PAY_IMAGE = '/store/img/pay/checkout-pay-with.webp';
+    /**
+     * Payment picture that matches the gateway customers pay with: the EPS pictures carry the EPS logo, the others
+     * only the payment methods. $name: checkout-pay-with, footer-{desktop|mobile}-{light|dark}.
+     */
+    public static function payImage(string $name): string
+    {
+        $gateway = app(PaymentManager::class)->default()?->name() ?? setting('payments.gateway');
+
+        return '/store/img/pay/'.$name.($gateway === 'eps' ? '' : '-methods').'.webp';
+    }
 
     /** @return array<string, string> */
     public static function templateOptions(): array
@@ -50,7 +60,7 @@ class CheckoutLayout
     }
 
     /**
-     * Payment picture and its caption (e.g. "bKash, Rocket, Nagad by EPS") shown at checkout and in the product
+     * Payment picture and its caption (e.g. "bKash, Rocket, Nagad") shown at checkout and in the product
      * page order form. Both are set in Admin → Settings → Checkout.
      *
      * @return array{image: string, text: ?string}
@@ -63,7 +73,7 @@ class CheckoutLayout
             : null;
 
         return [
-            'image' => filled($image) ? (str_starts_with((string) $image, 'http') || str_starts_with((string) $image, '/') ? (string) $image : Storage::disk('uploads')->url($image)) : self::DEFAULT_PAY_IMAGE,
+            'image' => filled($image) ? (str_starts_with((string) $image, 'http') || str_starts_with((string) $image, '/') ? (string) $image : Storage::disk('uploads')->url($image)) : static::payImage('checkout-pay-with'),
             'text' => filled($text) ? $text : null,
         ];
     }

@@ -99,7 +99,7 @@ class TrackingSettings extends SettingsPage
                 Toggle::make('consent_required')->label(__('Ask for cookie consent first (Consent Mode v2)'))
                     ->helperText(__('Needed for visitors from the EU/UK. When on, pixels wait until the visitor accepts the banner.')),
                 Toggle::make('debug_log')->label(__('Keep a log of server events (14 days)')),
-                Text::make(fn () => __('Purchase is sent once, when EPS confirms the payment. Product feeds: :fb and :google', [
+                Text::make(fn () => __('Purchase is sent once, when the gateway confirms the payment. Product feeds: :fb and :google', [
                     'fb' => route('feeds.products', 'facebook'), 'google' => route('feeds.products', 'google'),
                 ]))->columnSpanFull(),
             ]),

@@ -20,6 +20,26 @@ use Illuminate\View\View;
  */
 class PaymentController extends Controller
 {
+    /** Names our transaction id arrives under: ours (?ref=), EPS's and PayStation's (invoice_number). */
+    protected const REFERENCE_KEYS = ['ref', 'merchantTransactionId', 'MerchantTransactionId', 'merchant_transaction_id', 'invoice_number'];
+
+    /**
+     * One return URL for every outcome (PayStation), with our transaction id in the path. The outcome the gateway
+     * reports only picks the message; it never decides whether the order is paid.
+     */
+    public function callback(Request $request, PaymentService $payments, string $gateway, string $ref): RedirectResponse
+    {
+        $request->merge(['ref' => (string) (int) $ref]);
+        $status = $request->input('status', $request->input('trx_status'));
+        $status = strtolower(is_string($status) ? $status : $ref);
+
+        return $this->return($request, $payments, $gateway, match (true) {
+            str_contains($status, 'cancel') => 'cancel',
+            str_contains($status, 'fail') => 'fail',
+            default => 'success',
+        });
+    }
+
     public function return(Request $request, PaymentService $payments, string $gateway, string $outcome): RedirectResponse
     {
         $payment = $this->findPayment($request, $gateway);
@@ -101,14 +121,14 @@ class PaymentController extends Controller
         Log::info("Payment {$type} for an unknown payment", [
             'gateway' => mb_substr($gateway, 0, 30),
             'ip' => $request->ip(),
-            'ref' => mb_substr((string) collect(['ref', 'merchantTransactionId', 'MerchantTransactionId', 'merchant_transaction_id'])
+            'ref' => mb_substr((string) collect(self::REFERENCE_KEYS)
                 ->map(fn ($key) => $request->input($key))->first(fn ($value) => is_string($value) && $value !== ''), 0, 40),
         ]);
     }
 
     protected function findPayment(Request $request, string $gateway): ?Payment
     {
-        foreach (['ref', 'merchantTransactionId', 'MerchantTransactionId', 'merchant_transaction_id'] as $key) {
+        foreach (self::REFERENCE_KEYS as $key) {
             $value = $request->input($key);
             if (is_string($value) && $value !== '') {
                 return Payment::query()->where('gateway', $gateway)->where('merchant_transaction_id', $value)->first();

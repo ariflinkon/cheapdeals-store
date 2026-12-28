@@ -68,7 +68,7 @@ Route::get('/feeds/{channel}.xml', [FeedController::class, 'products'])->whereIn
     ->middleware('throttle:30,1')->name('feeds.products');
 
 /*
-| Cart, checkout and payment. One-time purchases only; EPS is the payment gateway.
+| Cart, checkout and payment. One-time purchases only; PayStation or EPS is the payment gateway.
 */
 Route::get('/cart', [CartController::class, 'show'])->name('cart');
 Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->middleware('throttle:10,1')->name('cart.coupon');
@@ -103,6 +103,9 @@ Route::get('/download/{entitlement}/{file}', [DownloadController::class, 'file']
 
 Route::match(['get', 'post'], '/payment/{gateway}/return/{outcome}', [PaymentController::class, 'return'])
     ->whereIn('outcome', ['success', 'fail', 'cancel'])->middleware('throttle:30,1')->name('payment.return');
+// Gateways with a single return URL (PayStation). ".*" keeps the link working if they glue parameters to the id.
+Route::match(['get', 'post'], '/payment/{gateway}/callback/{ref}', [PaymentController::class, 'callback'])
+    ->where('ref', '[0-9]+.*')->middleware('throttle:30,1')->name('payment.callback');
 Route::post('/payment/{gateway}/ipn', [PaymentController::class, 'ipn'])->middleware('throttle:60,1')->name('payment.ipn');
 Route::get('/payment/test/{transaction}', [PaymentController::class, 'test'])->name('payment.test');
 Route::post('/payment/test/{transaction}', [PaymentController::class, 'testSettle'])->name('payment.test.settle');

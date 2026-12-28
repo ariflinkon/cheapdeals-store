@@ -89,7 +89,10 @@ class PaymentService
     /** Ask the gateway and apply the answer. Safe to call any number of times. */
     public function confirm(Payment $payment, string $source = 'callback'): Payment
     {
-        if ($payment->isFinal()) {
+        // A gateway page can let the customer try again after a failure. A notification that arrives later is checked
+        // once more, so money that did come in is never ignored.
+        $late = $source === 'ipn' && in_array($payment->status, ['failed', 'cancelled'], true);
+        if ($payment->isFinal() && ! $late) {
             return $payment;
         }
 
@@ -97,10 +100,10 @@ class PaymentService
         $result = $gateway->verify($payment);
         $payment->log('verify', ['source' => $source, 'status' => $result->status, 'response' => $result->raw, 'error' => $result->error]);
 
-        return DB::transaction(function () use ($payment, $result, $gateway) {
+        return DB::transaction(function () use ($payment, $result, $gateway, $late) {
             /** @var Payment $payment */
             $payment = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
-            if ($payment->isFinal()) {
+            if ($payment->isFinal() && ! ($late && $payment->status !== 'success' && $result->isSuccess())) {
                 return $payment;
             }
 
@@ -127,7 +130,7 @@ class PaymentService
     protected function applySuccess(Payment $payment, Order $order, VerificationResult $result, PaymentGateway $gateway): void
     {
         $paid = $result->paidAmount ?? (float) $payment->amount;
-        $payment->fill(['status' => 'success', 'paid_amount' => $paid])->save();
+        $payment->fill(['status' => 'success', 'paid_amount' => $paid, 'error' => null])->save();
 
         if ($order->isPaid()) {
             // Paid twice (two tabs): keep the order, flag it for a refund.

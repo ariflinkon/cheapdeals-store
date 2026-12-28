@@ -10,10 +10,10 @@
             @endforeach
         </div>
         <div class="feat-in">
-            <img class="epsstrip eps-l eps-dl" src="/store/img/pay/footer-desktop-light.webp" width="2800" height="144" alt="EPS: bKash, Nagad, Rocket, Visa, Mastercard" loading="lazy">
-            <img class="epsstrip eps-d eps-dl" src="/store/img/pay/footer-desktop-dark.webp" width="2800" height="144" alt="" loading="lazy">
-            <img class="epsstrip eps-l eps-ml" src="/store/img/pay/footer-mobile-light.webp" width="1600" height="288" alt="" loading="lazy">
-            <img class="epsstrip eps-d eps-ml" src="/store/img/pay/footer-mobile-dark.webp" width="1600" height="281" alt="" loading="lazy">
+            <img class="epsstrip eps-l eps-dl" src="{{ \App\Support\CheckoutLayout::payImage('footer-desktop-light') }}" width="2800" height="144" alt="bKash, Nagad, Rocket, Visa, Mastercard" loading="lazy">
+            <img class="epsstrip eps-d eps-dl" src="{{ \App\Support\CheckoutLayout::payImage('footer-desktop-dark') }}" width="2800" height="144" alt="" loading="lazy">
+            <img class="epsstrip eps-l eps-ml" src="{{ \App\Support\CheckoutLayout::payImage('footer-mobile-light') }}" width="1600" height="288" alt="" loading="lazy">
+            <img class="epsstrip eps-d eps-ml" src="{{ \App\Support\CheckoutLayout::payImage('footer-mobile-dark') }}" width="1600" height="281" alt="" loading="lazy">
         </div>
         <a class="btn" href="{{ route('shop') }}">{{ __('store.home.all_products') }}<x-ico n="arrow"/></a>
     </div>

@@ -81,7 +81,7 @@ return [
     'home' => [
         'title' => 'Bangla courses, software and templates',
         'hero_title' => 'Courses, software and files for work, jobs and study',
-        'hero_text' => 'Bangla courses, licensed software, ebooks and office templates. Pay with EPS and get it in your inbox instantly.',
+        'hero_text' => 'Bangla courses, licensed software, ebooks and office templates. Pay securely and get it in your inbox instantly.',
         'hero_includes' => 'What you get',
         'hero_point_access' => 'Lifetime access',
         'hero_point_email' => 'Delivered by e-mail',
@@ -91,7 +91,7 @@ return [
         'why_title' => 'Why thousands of buyers choose Cheap Deals',
         'why' => [
             ['icon' => 'mail', 'title' => 'Instant e-mail delivery', 'text' => 'As soon as the payment succeeds, your download link or course access arrives by e-mail.'],
-            ['icon' => 'shield', 'title' => 'Secure payment with EPS', 'text' => 'bKash, Nagad, Rocket, cards or bank. Orders are confirmed only after the payment is verified.'],
+            ['icon' => 'shield', 'title' => 'Secure payment', 'text' => 'bKash, Nagad, Rocket, cards or bank. Orders are confirmed only after the payment is verified.'],
             ['icon' => 'inf', 'title' => 'Buy once, keep it', 'text' => 'No monthly fees. Download again from your dashboard whenever you need.'],
             ['icon' => 'head', 'title' => 'Real support', 'text' => 'Questions about installing, activating or a course? Write to us and we will help.'],
         ],
@@ -127,13 +127,13 @@ return [
         'people_cta' => 'Find what fits you',
         'process' => [
             ['icon' => 'search', 'title' => 'Choose', 'text' => 'Check the preview, curriculum and reviews, then pick the right product.'],
-            ['icon' => 'card', 'title' => 'Pay with EPS', 'text' => 'Pay securely with bKash, Nagad, Rocket or a card.'],
+            ['icon' => 'card', 'title' => 'Secure payment', 'text' => 'Pay securely with bKash, Nagad, Rocket or a card.'],
             ['icon' => 'mail', 'title' => 'Get it by e-mail', 'text' => 'Download links and access arrive right after payment.'],
             ['icon' => 'dl', 'title' => 'Download any time', 'text' => 'Re-download, continue courses and see invoices in your account.'],
         ],
         'trust_label' => 'How we keep your purchase safe:',
         'trust' => [
-            ['icon' => 'seal', 'text' => 'EPS verified payments'],
+            ['icon' => 'seal', 'text' => 'Verified payments'],
             ['icon' => 'lock', 'text' => 'SSL secure checkout'],
             ['icon' => 'key', 'text' => 'Protected download links'],
             ['icon' => 'receipt', 'text' => 'An invoice for every order'],
@@ -253,7 +253,7 @@ return [
             'license' => 'Includes a licence key',
             'dashboard' => 'Re-download from your account',
         ],
-        'secure' => 'Secure payment by EPS',
+        'secure' => 'Secure payment · secure payment',
         'bump_heading' => 'Special offer: add to this order',
         'bump_title' => 'Add this too, only :price',
         'bump_note' => ':price if bought separately. This order only.',
@@ -266,7 +266,7 @@ return [
         'available_from' => 'Available from :date',
         'faqs' => [
             ['q' => 'How do I get the product after paying?', 'a' => 'As soon as the payment succeeds, the download link or course access is e-mailed to you. It is also in your account dashboard at any time.'],
-            ['q' => 'How can I pay?', 'a' => 'Through EPS: bKash, Nagad, Rocket, Upay or a Visa/Mastercard card.'],
+            ['q' => 'How can I pay?', 'a' => 'With bKash, Nagad, Rocket, Upay or a Visa/Mastercard card.'],
             ['q' => 'Can I use it on my phone?', 'a' => 'Yes. Courses and files open on phones, tablets and computers.'],
             ['q' => 'Who do I contact if something goes wrong?', 'a' => 'Write to our support e-mail. Include your order number so we can help quickly.'],
         ],
@@ -305,7 +305,7 @@ return [
         'phone_optional' => 'Mobile (optional)',
         'or' => 'or',
         'saved' => 'In your wishlist',
-        'guarantee' => 'EPS secure payment · instant e-mail delivery',
+        'guarantee' => 'Secure payment · instant e-mail delivery',
         'questions_count' => ':count answered questions',
         'login_to_review' => 'Log in',
     ],
@@ -340,7 +340,7 @@ return [
         'summary' => 'Order summary',
         'contact' => 'Contact details',
         'payment' => 'Payment',
-        'payment_note' => 'Pressing "Pay" takes you to EPS\'s secure page. Once the payment is verified on our server you come back here to get your products.',
+        'payment_note' => 'Pressing "Pay" takes you to the payment gateway\'s secure page. Once the payment is verified on our server you come back here to get your products.',
         'account_note' => 'No account yet? One is created for you after the order.',
         'items' => ':count products',
         'secure' => 'SSL secure · payments verified on our server',
@@ -350,7 +350,7 @@ return [
         'claim_cta' => 'Set a password',
         'more' => 'You may also like',
         'edit_cart' => 'Edit cart',
-        'trust' => ['Instant e-mail delivery', 'Secure payment with EPS', 'Support in Bangla'],
+        'trust' => ['Instant e-mail delivery', 'Secure payment', 'Support in Bangla'],
     ],
 
     'acc' => [
