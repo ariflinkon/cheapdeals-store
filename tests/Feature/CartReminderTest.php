@@ -11,7 +11,9 @@ use App\Models\MessageTemplate;
 use App\Models\Order;
 use App\Models\Product;
 use App\Support\Settings;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -92,6 +94,7 @@ class CartReminderTest extends TestCase
 
     public function test_reminders_wait_when_the_daily_limit_is_needed_for_orders(): void
     {
+        Http::fake(['api.brevo.com/v3/account' => Http::sequence()->push(['plan' => [['creditsType' => 'sendLimit', 'credits' => 300]]])->push(['plan' => [['creditsType' => 'sendLimit', 'credits' => 69]]])]);
         app(Settings::class)->setGroup('mail', ['driver' => 'providers', 'brevo_key' => 'xkeysib-test', 'providers' => ['brevo' => ['enabled' => true, 'daily_limit' => 300, 'contact_limit' => 0]]]);
         $this->cart('one@example.com');
         $this->cart('two@example.com');
@@ -101,5 +104,9 @@ class CartReminderTest extends TestCase
 
         DB::table('email_provider_usage')->update(['sent' => 179]);
         $this->assertSame(1, $this->queued());
+
+        DB::table('email_provider_usage')->update(['sent' => 0]);
+        Cache::forget('mail-brevo-credits'); // Brevo itself says only 69 are left
+        $this->assertSame(0, $this->queued());
     }
 }

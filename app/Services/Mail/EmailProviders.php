@@ -12,6 +12,7 @@ use App\Models\MarketingMessage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 
 /**
  * The e-mail API providers (Brevo, Sender.net, Mailjet, Mailtrap, Resend) in the admin's priority order, with
@@ -129,11 +130,27 @@ class EmailProviders
             if (! $provider['daily']) {
                 return null;
             }
-            $room += self::blocker($provider, []) ? 0 : $provider['daily'] - self::usage($provider['key'])['daily'];
+            $left = self::blocker($provider, []) ? 0 : $provider['daily'] - self::usage($provider['key'])['daily'];
+            // Brevo knows better: the same key may also send for another program, and its day starts at another hour.
+            $room += $provider['key'] === 'brevo' ? min($left, self::brevoCredits() ?? $left) : $left;
         }
         $waiting = MarketingMessage::query()->where('channel', 'email')->where('status', 'queued')->count();
 
         return max(0, $room - $waiting - (int) setting('mail.order_reserve', 120));
+    }
+
+    /** E-mails Brevo still accepts today on a free plan (asked at most every 10 minutes); null = unknown or not limited by day. */
+    protected static function brevoCredits(): ?int
+    {
+        $credits = Cache::remember('mail-brevo-credits', now()->addMinutes(10), function () {
+            $plans = rescue(fn () => Http::withHeaders(['api-key' => (string) setting('mail.brevo_key')])->timeout(10)
+                ->get('https://api.brevo.com/v3/account')->json('plan'), [], false);
+            $daily = collect($plans)->firstWhere('creditsType', 'sendLimit');
+
+            return is_numeric($daily['credits'] ?? null) ? (int) $daily['credits'] : -1;
+        });
+
+        return $credits >= 0 ? $credits : null;
     }
 
     /** Status for the dashboard: active, limit reached, paused after a quota error, off or not set up. */
