@@ -8,6 +8,7 @@ use App\Mail\Transports\MailjetTransport;
 use App\Mail\Transports\MailtrapTransport;
 use App\Mail\Transports\ResendTransport;
 use App\Mail\Transports\SenderTransport;
+use App\Models\MarketingMessage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -118,6 +119,21 @@ class EmailProviders
         }
 
         return null;
+    }
+
+    /** How many marketing e-mails may still go out today, keeping mail.order_reserve for orders. Null = no daily limit. */
+    public static function marketingRoom(): ?int
+    {
+        $room = 0;
+        foreach (self::chain() as $provider) {
+            if (! $provider['daily']) {
+                return null;
+            }
+            $room += self::blocker($provider, []) ? 0 : $provider['daily'] - self::usage($provider['key'])['daily'];
+        }
+        $waiting = MarketingMessage::query()->where('channel', 'email')->where('status', 'queued')->count();
+
+        return max(0, $room - $waiting - (int) setting('mail.order_reserve', 120));
     }
 
     /** Status for the dashboard: active, limit reached, paused after a quota error, off or not set up. */

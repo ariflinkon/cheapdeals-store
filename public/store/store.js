@@ -280,6 +280,7 @@
       const f = new FormData(form), body = new FormData();
       ['name', 'email', 'phone', '_token'].forEach(k => body.append(k, f.get(k) || ''));
       body.append('marketing_consent', f.get('marketing_consent') ? 1 : 0);
+      if (form.dataset.product) { body.append('product', form.dataset.product); body.append('variant', f.get('variant') || ''); }
       const key = [...body.values()].join('|');
       if (key === sent || (!(form.email?.checkValidity() && f.get('email')) && (f.get('phone') || '').length < 10)) return;
       sent = key;

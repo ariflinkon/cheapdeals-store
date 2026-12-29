@@ -47,9 +47,6 @@
 
         @if ($paid)
             @include('shop.partials.entitlements', ['entitlements' => $entitlements])
-            @if (filled($order->meta['tool'] ?? null) && Route::has('tools.show'))
-                <a class="btn mt-s" href="{{ route('tools.show', $order->meta['tool']) }}"><x-ico n="unlock"/>{{ __('tools.opened') }}: {{ __('tools.open') }}</a>
-            @endif
             @php($credentials = app(\App\Services\Auth\OrderCredentials::class))
             @if ($order->user && ! auth('web')->check() && $credentials->canSetPassword($order, false))
                 @php($defaultPassword = $credentials->defaultPassword($order))

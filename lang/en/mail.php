@@ -21,7 +21,7 @@ return [
         'sign_in' => 'Sign in',
         'set_password' => 'Set my own password',
     ],
-    'menu' => ['shop' => 'Shop', 'tools' => 'Tools', 'account' => 'My account', 'help' => 'Help'],
+    'menu' => ['shop' => 'Shop', 'account' => 'My account', 'help' => 'Help'],
     'footer' => [
         'help' => 'Questions? Write to',
         'account' => 'My account',

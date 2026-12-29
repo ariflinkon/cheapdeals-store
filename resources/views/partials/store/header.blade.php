@@ -10,9 +10,8 @@
     // Admin "Header main menu": each item is a link, a dropdown, a mega menu of columns or an automatic panel.
     $main = collect(menu('main')['items'])->filter(fn ($item) => match ($item['display']) {
         'categories' => (bool) $cats, 'software' => (bool) $nav['software'], 'deals' => (bool) $nav['sale_count'],
-        'tools' => Route::has('tools.index'), default => true,
+        default => true,
     })->values();
-    $toolCards = $main->contains('display', 'tools') ? \App\Services\Tools\ToolService::cards() : [];
     $hasCols = fn (array $item) => collect($item['children'])->contains(fn ($c) => ! empty($c['children']));
     $support = setting('general.support_email');
     $whatsapp = setting('general.whatsapp');
@@ -81,13 +80,6 @@
                         @break
                     @case('deals')
                         <a href="{{ $item['url'] ?: route('shop', ['deal' => 1]) }}">{{ $item['label'] }}<span class="bdg">{{ bn_digits($nav['sale_count']) }}</span></a>
-                        @break
-                    @case('tools')
-                        @if ($toolCards)
-                            <button type="button" class="nav-tools-hl" data-mega="tools" aria-expanded="false" aria-controls="mega-tools"><x-ico n="calculator"/>{{ $item['label'] }}@if ($item['badge'])<span class="bdg">{{ $item['badge'] }}</span>@endif<x-ico n="down"/></button>
-                        @else
-                            <a class="nav-tools-hl" href="{{ $item['url'] ?: route('tools.index') }}"><x-ico n="calculator"/>{{ $item['label'] }}</a>
-                        @endif
                         @break
                     @default
                         @if ($item['children'])
@@ -201,28 +193,6 @@
         </div>
     @endif
 
-    @if ($toolCards)
-        @php($toolsItem = $main->firstWhere('display', 'tools'))
-        <div class="mega" id="mega-tools" hidden>
-            <div class="megain m-tools">
-                <div class="mth">
-                    <span class="mh">{{ __('tools.mega.title') }}</span>
-                    <span class="muted small">{{ __('tools.mega.text', ['count' => bn_digits(count($toolCards))]) }}</span>
-                </div>
-                <div class="mtgrid">
-                    @foreach ($toolCards as $card)
-                        @php($badge = \App\Services\Tools\ToolService::badge($card))
-                        <a class="mtool" href="{{ route('tools.show', $card['slug']) }}">
-                            <span class="mti">@include('partials.store.tool-icon', ['card' => $card])</span>
-                            <span class="mtx"><b>{{ t($card['name']) }}</b>@if ($summary = t($card['summary']))<small>{{ \Illuminate\Support\Str::limit($summary, 70) }}</small>@endif</span>
-                            <span @class(['tbdg', 't-'.$badge])>{{ __('tools.badge.'.$badge) }}</span>
-                        </a>
-                    @endforeach
-                </div>
-                <div class="mfoot"><span><x-ico n="sparkles"/>{{ __('tools.mega.note') }}</span><a class="lk" href="{{ $toolsItem['url'] ?? null ?: route('tools.index') }}">{{ __('tools.mega.all') }}<x-ico n="arrow"/></a></div>
-            </div>
-        </div>
-    @endif
 
     @if ($main->contains('display', 'help'))
     <div class="mega" id="mega-guide" hidden>
@@ -282,18 +252,6 @@
                 @break
             @case('help')
                 <a href="{{ $item['url'] ?: (feature('knowledge_base') && Route::has('help.index') ? route('help.index') : route('support.create')) }}">{{ $item['label'] }}</a>
-                @break
-            @case('tools')
-                @if ($toolCards)
-                    <details class="mtools"><summary><span class="nav-tools-hl"><x-ico n="calculator"/>{{ $item['label'] }}</span><x-ico n="down"/></summary>
-                        @foreach ($toolCards as $card)
-                            <a href="{{ route('tools.show', $card['slug']) }}">@include('partials.store.tool-icon', ['card' => $card]){{ t($card['name']) }}@if ($card['type'] === 'paid')<span class="tbadge">{{ __('tools.pro') }}</span>@endif</a>
-                        @endforeach
-                        <a href="{{ $item['url'] ?: route('tools.index') }}">{{ __('tools.mega.all') }}</a>
-                    </details>
-                @elseif (Route::has('tools.index'))
-                    <a href="{{ $item['url'] ?: route('tools.index') }}">{{ $item['label'] }}</a>
-                @endif
                 @break
             @default
                 @if ($item['children'])

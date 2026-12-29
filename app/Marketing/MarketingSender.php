@@ -7,9 +7,11 @@ use App\Marketing\Channels\Channel;
 use App\Marketing\Channels\EmailChannel;
 use App\Marketing\Channels\GatewayChannel;
 use App\Models\AbandonedCart;
+use App\Models\EmailOptout;
 use App\Models\Entitlement;
 use App\Models\MarketingMessage;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\User;
 use App\Services\Auth\OrderCredentials;
 use App\Services\Delivery\DeliveryService;
@@ -42,12 +44,13 @@ class MarketingSender
             if ($requireConsent && ! $consent) {
                 return null;
             }
-
-            return $user?->email ?? match (true) {
+            $email = $user?->email ?? match (true) {
                 $subject instanceof Order => $subject->customer_email,
                 $subject instanceof AbandonedCart => $subject->email,
                 default => null,
             };
+
+            return EmailOptout::has($email) ? null : $email;
         }
 
         // SMS / WhatsApp: always with consent (marketing only).
@@ -148,7 +151,8 @@ class MarketingSender
             'site' => t(setting('general.site_name')),
             'site_url' => $link(url('/')),
             'coupon' => $message->campaign?->coupon_code ?? $message->automation?->coupon_code,
-            'unsubscribe_url' => $user ? URL::signedRoute('marketing.unsubscribe', ['user' => $user->id, 'channel' => $message->channel]) : null,
+            'unsubscribe_url' => $user ? URL::signedRoute('marketing.unsubscribe', ['user' => $user->id, 'channel' => $message->channel])
+                : ($message->channel === 'email' ? URL::signedRoute('marketing.unsubscribe-email', ['email' => $message->recipient]) : null),
         ];
 
         if ($subject instanceof Order) {
@@ -170,7 +174,10 @@ class MarketingSender
                 'own_password' => ! $password && $subject->user?->hasPassword() && ! $subject->user->must_set_password,
             ];
         } elseif ($subject instanceof AbandonedCart) {
+            $products = Product::query()->whereIn('id', array_column((array) $subject->lines, 'product_id'))->get();
             $vars += [
+                'product' => $products->map(fn (Product $product) => t($product->name))->join(', ') ?: null,
+                'product_url' => $products->count() === 1 ? $link($products->first()->url()) : null,
                 'cart_url' => $link($subject->recoverUrl()),
                 'order_total' => money($subject->value, 'BDT', false),
             ];

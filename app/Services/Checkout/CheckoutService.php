@@ -5,6 +5,7 @@ namespace App\Services\Checkout;
 use App\Http\Controllers\Shop\CartRecoveryController;
 use App\Http\Middleware\CaptureAttribution;
 use App\Models\AbandonedCart;
+use App\Models\EmailOptout;
 use App\Models\GiftCard;
 use App\Models\Order;
 use App\Models\Product;
@@ -153,6 +154,7 @@ class CheckoutService
 
             // One box at checkout covers e-mail, SMS and WhatsApp offers.
             if ($order->marketing_consent && $customer) {
+                EmailOptout::forget($customer->email);
                 $customer->forceFill(array_filter([
                     'email_marketing_consent' => true,
                     'email_marketing_consent_at' => $customer->email_marketing_consent ? null : now(),
@@ -164,7 +166,7 @@ class CheckoutService
                 }
             }
 
-            $this->markCartRecovered($order, $request);
+            $this->linkCart($order, $request);
 
             $order->addNote(__('checkout.note_created'), system: true);
             webhook('order.created', fn () => Payloads::order($order));
@@ -173,15 +175,29 @@ class CheckoutService
         });
     }
 
-    /** The order finishes an abandoned checkout of the same visitor (or the same e-mail in the last 30 days). */
-    protected function markCartRecovered(Order $order, Request $request): void
+    /**
+     * Most reminders go to people who ordered but left the payment page, so a placed order keeps its cart open: it is
+     * recovered when the payment arrives (PaymentService::markPaid). Without a saved cart one is made from the order.
+     */
+    protected function linkCart(Order $order, Request $request): void
     {
         $token = $request->hasSession() ? $request->session()->pull(CartRecoveryController::SESSION_KEY) : null;
+        $cart = ($token ? AbandonedCart::query()->whereNull('recovered_at')->where('token', $token)->first() : null)
+            ?? new AbandonedCart(['token' => Str::random(40)]);
 
-        AbandonedCart::query()->whereNull('recovered_at')
-            ->where(fn ($q) => $q->where('email', $order->customer_email)->where('updated_at', '>=', now()->subDays(30))
-                ->when($token, fn ($q) => $q->orWhere('token', $token)))
-            ->update(['recovered_at' => now(), 'recovered_order_id' => $order->id]);
+        $cart->fill([
+            'user_id' => $order->user_id,
+            'email' => $order->customer_email,
+            'phone' => $order->customer_phone,
+            'name' => $order->customer_name,
+            'lines' => $order->items()->get()->map(fn ($item) => array_filter([
+                'product_id' => $item->product_id, 'variant_id' => $item->variant_id, 'quantity' => $item->quantity,
+            ], fn ($value) => $value !== null))->all(),
+            'value' => $order->total,
+            'locale' => $order->locale,
+            'marketing_consent' => $order->marketing_consent,
+            'recovered_order_id' => $order->id,
+        ])->save();
     }
 
     /** @param  Collection<int, CartLine>  $lines */

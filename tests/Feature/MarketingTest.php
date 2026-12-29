@@ -68,7 +68,7 @@ class MarketingTest extends TestCase
         return $order->fresh();
     }
 
-    public function test_checkout_details_are_captured_and_the_order_marks_the_cart_recovered(): void
+    public function test_checkout_details_are_captured_and_the_paid_order_marks_the_cart_recovered(): void
     {
         $this->post(route('cart.add', $this->product->id));
         $this->postJson(route('checkout.capture'), ['email' => 'Rahim@Example.com', 'phone' => '01712345678', 'name' => 'Rahim', 'marketing_consent' => 1])
@@ -86,6 +86,8 @@ class MarketingTest extends TestCase
             'name' => 'Rahim', 'email' => 'rahim@example.com', 'phone' => '01712345678', 'checkout_token' => str_repeat('c', 40), 'marketing_consent' => 1,
         ]);
         $order = Order::sole();
+        $this->assertNull($cart->fresh()->recovered_at); // ordered, not paid: still worth a reminder
+        app(PaymentService::class)->markPaid($order, 'eps', 'EPS', 'TXN1');
         $this->assertNotNull($cart->fresh()->recovered_at);
         $this->assertSame($order->id, $cart->fresh()->recovered_order_id);
         // One consent box covers e-mail, SMS and WhatsApp offers.

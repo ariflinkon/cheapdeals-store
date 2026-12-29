@@ -274,7 +274,7 @@
                 @php($blk = fn (string $b) => '--od:'.$lay['od'][$b].';--om:'.$lay['om'][$b])
                 <h2>{{ __('store.product.order_title') }}</h2>
                 <p class="muted">{{ __('store.product.order_text') }}</p>
-                <form @class(['ic-co', 'two' => $lay['two']]) method="post" action="{{ route('checkout.express', $p->id) }}" data-once data-capture="{{ route('checkout.capture') }}" @if ($lay['mobile'] === $lay['desktop']) data-same @endif>
+                <form @class(['ic-co', 'two' => $lay['two']]) method="post" action="{{ route('checkout.express', $p->id) }}" data-once data-capture="{{ route('checkout.capture') }}" data-product="{{ $p->id }}" @if ($lay['mobile'] === $lay['desktop']) data-same @endif>
                     @csrf
                     <input type="hidden" name="checkout_token" value="{{ $checkoutToken }}">
                     @if ($tier)<input type="hidden" name="variant" value="{{ $tier->id }}" data-variant-input>@endif

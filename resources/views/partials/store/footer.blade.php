@@ -48,7 +48,6 @@
                         @endforeach
                         <li><a href="{{ route('shop') }}"><x-ico n="right"/>{{ __('store.shop.title') }}</a></li>
                         @if ($nav['sale_count'])<li><a href="{{ route('shop', ['deal' => 1]) }}"><x-ico n="right"/>{{ __('store.todays_deals') }}</a></li>@endif
-                        <li><a href="{{ route('tools.index') }}"><x-ico n="right"/>{{ __('store.tools.menu') }}</a></li>
                     @endif
                 </ul>
             </details>
@@ -82,19 +81,6 @@
                     @if ($terms && ! $mb['items'])<li><a href="{{ $terms }}"><x-ico n="right"/>{{ __('store.footer.terms') }}</a></li>@endif
                 </ul>
             </details>
-            @php($footerTools = \App\Services\Tools\ToolService::featured())
-            @if ($footerTools)
-                {{-- Tools: always open; on phones a card of icon tiles. --}}
-                <div class="fg-t ftools">
-                    <h4>{{ __('tools.footer') }}</h4>
-                    <ul>
-                        @foreach ($footerTools as $ft)
-                            <li><a href="{{ route('tools.show', $ft['slug']) }}"><x-ico n="right" class="fta"/><span class="fti">@include('partials.store.tool-icon', ['card' => $ft])</span><span>{{ t($ft['name']) }}</span></a></li>
-                        @endforeach
-                    </ul>
-                    <a class="fall" href="{{ route('tools.index') }}"><x-ico n="right"/>{{ __('tools.footer_all') }}</a>
-                </div>
-            @endif
         </div>
         <div class="epsf">
             <img class="eps-dl" src="{{ \App\Support\CheckoutLayout::payImage('footer-desktop-dark') }}" width="2800" height="144" alt="bKash, Nagad, Rocket, Visa, Mastercard" loading="lazy">

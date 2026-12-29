@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Marketing\Links;
+use App\Models\EmailOptout;
 use App\Models\MarketingMessage;
 use App\Models\User;
 use App\Notifications\ConfirmSubscription;
@@ -82,6 +83,9 @@ class MarketingController extends Controller
     {
         $field = $channel === 'email' ? 'email_marketing_consent' : 'phone_marketing_consent';
         $user->forceFill([$field => false, $field.'_at' => null])->saveQuietly();
+        if ($channel === 'email') {
+            EmailOptout::add($user->email);
+        }
         activity('marketing')->performedOn($user)->withProperties(['channel' => $channel])->log('unsubscribed');
 
         if (! $request->has('_token')) {
@@ -89,6 +93,21 @@ class MarketingController extends Controller
         }
 
         return view('marketing.unsubscribe', ['user' => $user, 'channel' => $channel, 'done' => true, 'action' => null]);
+    }
+
+    /** The same for someone without an account (a reminder about a checkout that was never sent). */
+    public function unsubscribeEmail(Request $request): View|Response
+    {
+        $email = (string) $request->query('email');
+        $done = $request->isMethod('POST');
+        if ($done) {
+            EmailOptout::add($email);
+        }
+        if ($done && ! $request->has('_token')) {
+            return response('', 200); // one-click from Gmail / Yahoo
+        }
+
+        return view('marketing.unsubscribe', ['user' => new User(['email' => $email]), 'channel' => 'email', 'done' => $done, 'action' => $request->fullUrl()]);
     }
 
     /** Newsletter / lead form: POST email (+ name). */
@@ -135,6 +154,7 @@ class MarketingController extends Controller
         $user = $accounts->findByEmail($email)
             ?? $accounts->createCustomer($email, array_filter(['name' => $name]), 'newsletter', emailVerified: $emailVerified);
 
+        EmailOptout::forget($email);
         if ($user->email_marketing_consent) {
             return;
         }

@@ -36,7 +36,6 @@ class Menu extends Model
         'software' => 'Automatic: best-selling software',
         'deals' => 'Automatic: deals link with count',
         'help' => 'Automatic: help panel (downloads, FAQ, contact)',
-        'tools' => 'Automatic: tools mega menu',
     ];
 
     /** Page "Link in" (set on the page itself) → menu location. */
@@ -47,7 +46,6 @@ class Menu extends Model
         'home' => 'Home', 'shop' => 'Shop', 'blog.index' => 'Blog', 'help.index' => 'Help center', 'support.create' => 'Contact support',
         'cart' => 'Cart', 'login' => 'Log in', 'register' => 'Register', 'account.dashboard' => 'My account', 'account.downloads' => 'My downloads',
         'account.orders' => 'My orders', 'affiliate.dashboard' => 'Affiliate program',
-        'tools.index' => 'Tools',
     ];
 
     protected $fillable = ['location', 'title', 'items', 'is_active'];
@@ -137,7 +135,7 @@ class Menu extends Model
             $label = $label ?: match ($display) {
                 'categories' => __('store.categories', [], $locale), 'software' => __('store.software', [], $locale),
                 'deals' => __('store.deals', [], $locale), 'help' => __('store.help', [], $locale),
-                'tools' => __('store.tools.menu', [], $locale), default => '',
+                default => '',
             };
             $children = static::resolveItems($item['children'] ?? [], $urls, $locale);
             if ((! $url && ! $children && $display === 'links') || $label === '') {
@@ -167,7 +165,6 @@ class Menu extends Model
             ['type' => 'url', 'url' => '/shop?type=course', 'display' => 'links', 'label' => $label('store.courses'), 'children' => $courseLinks],
             ['type' => 'url', 'url' => '/shop?type=software', 'display' => 'software', 'label' => $label('store.software')],
             ['type' => 'url', 'url' => '/shop?deal=1', 'display' => 'deals', 'label' => $label('store.deals')],
-            ['type' => 'route', 'target' => 'tools.index', 'display' => 'tools', 'label' => $label('store.tools.menu'), 'badge' => ['bn' => 'নতুন', 'en' => 'New']],
             ['type' => 'none', 'display' => 'help', 'label' => $label('store.help')],
             ['type' => 'route', 'target' => 'blog.index', 'display' => 'links', 'label' => $label('store.blog')],
         ];

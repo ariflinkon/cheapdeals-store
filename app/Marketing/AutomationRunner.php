@@ -8,6 +8,8 @@ use App\Models\Entitlement;
 use App\Models\MarketingMessage;
 use App\Models\Order;
 use App\Models\User;
+use App\Services\Mail\EmailProviders;
+use App\Services\Mail\MailSetup;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -42,8 +44,13 @@ class AutomationRunner
         if (! $automation->template || $automation->template->channel !== $automation->channel) {
             return 0;
         }
+        // Reminders wait (up to two days) while the daily e-mail limit is needed for orders and downloads.
+        $room = $automation->channel === 'email' && MailSetup::marketingMailer() === 'providers' ? EmailProviders::marketingRoom() : null;
         $queued = 0;
         foreach ($this->candidates($automation) as $subject) {
+            if ($room !== null && $queued >= $room) {
+                break;
+            }
             if ($this->queueFor($automation, $subject)) {
                 $queued++;
             }
@@ -138,6 +145,11 @@ class AutomationRunner
             return null;
         }
 
+        // Several tries by one person get one reminder, about the newest; and none after they paid.
+        if ($subject instanceof AbandonedCart && $subject->email && $this->cartIsSettled($subject)) {
+            return null;
+        }
+
         $recipient = $this->sender->recipient($automation->channel, $user, $subject, $automation->require_consent);
         if (! $recipient) {
             return null;
@@ -155,6 +167,12 @@ class AutomationRunner
         } catch (UniqueConstraintViolationException) {
             return null; // another run got there first
         }
+    }
+
+    protected function cartIsSettled(AbandonedCart $cart): bool
+    {
+        return AbandonedCart::query()->where('email', $cart->email)->where('id', '>', $cart->id)->whereNull('recovered_at')->exists()
+            || Order::query()->paid()->where('customer_email', $cart->email)->where('paid_at', '>=', $cart->created_at)->exists();
     }
 
     protected function paidSince(Order $order): bool

@@ -34,7 +34,7 @@ class Links
     {
         return (string) preg_replace_callback('/href="([^"]+)"/i', function ($m) use ($message) {
             $url = html_entity_decode($m[1]);
-            if (! preg_match('~^https?://~i', $url) || str_contains($url, '/unsubscribe/')) {
+            if (! preg_match('~^https?://~i', $url) || str_contains($url, '/m/unsubscribe')) {
                 return $m[0];
             }
 
@@ -62,7 +62,7 @@ class Links
         $text = (string) preg_replace_callback('~https?://[^\s<>"]+~u', function ($m) use (&$links, $message) {
             $url = rtrim($m[0], '.,;:!?)');
             $tail = substr($m[0], strlen($url));
-            if (! self::isOurs($url) || str_contains($url, '/unsubscribe/') || count($links) >= 9) {
+            if (! self::isOurs($url) || str_contains($url, '/m/unsubscribe') || count($links) >= 9) {
                 return $m[0];
             }
             $links[] = $url;

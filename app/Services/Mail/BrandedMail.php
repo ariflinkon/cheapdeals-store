@@ -382,7 +382,6 @@ class BrandedMail
             // Centred link row under the logo (when switched on).
             'menu' => array_filter([
                 __('mail.menu.shop') => rescue(fn () => route('shop'), url('/'), false),
-                __('mail.menu.tools') => rescue(fn () => route('tools.index'), null, false),
                 __('mail.menu.account') => rescue(fn () => route('account.dashboard'), null, false),
                 __('mail.menu.help') => rescue(fn () => route('help.index'), null, false),
             ]),

@@ -29,11 +29,21 @@ class CartRecoveryController extends Controller
             'phone' => ['nullable', 'string', 'max:20'],
             'name' => ['nullable', 'string', 'max:120'],
             'marketing_consent' => ['nullable', 'boolean'],
+            'product' => ['nullable', 'integer'], // the order form on a product page: that product, whatever is in the cart
+            'variant' => ['nullable', 'integer'],
         ]);
         $user = auth('web')->user();
         $email = $data['email'] ?? $user?->email;
         $phone = Phone::normalize($data['phone'] ?? null);
+        $saved = null;
+        if ($product = isset($data['product']) ? Product::query()->live()->find($data['product']) : null) {
+            $saved = $cart->only($product, isset($data['variant']) ? $product->variants()->where('is_active', true)->find($data['variant']) : null);
+        }
         $lines = $cart->lines();
+        $value = $cart->subtotal();
+        if ($saved !== null) {
+            $cart->restore($saved);
+        }
 
         if ($lines->isEmpty() || (! $email && ! $phone)) {
             return response()->noContent();
@@ -49,7 +59,7 @@ class CartRecoveryController extends Controller
             'phone' => $phone,
             'name' => $data['name'] ?? $user?->name,
             'lines' => $lines->map(fn (CartLine $l) => array_filter(['product_id' => $l->product->id, 'variant_id' => $l->variant?->id, 'quantity' => $l->quantity], fn ($v) => $v !== null))->all(),
-            'value' => $cart->subtotal(),
+            'value' => $value,
             'locale' => app()->getLocale(),
             'marketing_consent' => $request->boolean('marketing_consent'),
         ])->save();

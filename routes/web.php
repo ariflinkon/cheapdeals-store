@@ -33,7 +33,6 @@ use App\Http\Controllers\Shop\ProductController;
 use App\Http\Controllers\Shop\ReviewController;
 use App\Http\Controllers\Shop\WishlistController;
 use App\Http\Controllers\ThumbnailController;
-use App\Http\Controllers\ToolController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -47,9 +46,6 @@ Route::get('/shop', [CatalogController::class, 'index'])->name('shop');
 Route::get('/category/{slug}', [CatalogController::class, 'category'])->name('category.show');
 Route::get('/tag/{slug}', [CatalogController::class, 'tag'])->name('tag.show');
 Route::get('/search', [CatalogController::class, 'search'])->middleware('throttle:60,1')->name('search');
-Route::get('/tools', [ToolController::class, 'index'])->name('tools.index');
-Route::get('/tools/{tool:slug}', [ToolController::class, 'show'])->name('tools.show');
-Route::post('/tools/{tool:slug}/buy', [ToolController::class, 'buy'])->middleware(['auth:web', 'throttle:10,1'])->name('tools.buy');
 Route::get('/search/suggest', [CatalogController::class, 'suggest'])->middleware('throttle:120,1')->name('search.suggest');
 // WebP thumbnails of uploaded images, made on first request (then served as static files).
 Route::get('/thumb/{width}/{path}', ThumbnailController::class)->whereNumber('width')->where('path', '.*')
@@ -152,6 +148,7 @@ Route::get('/m/unsubscribe/{user}/{channel}', [MarketingController::class, 'unsu
     ->whereIn('channel', ['email', 'sms', 'whatsapp'])->middleware(['signed', 'throttle:30,1'])->name('marketing.unsubscribe');
 Route::post('/m/unsubscribe/{user}/{channel}', [MarketingController::class, 'unsubscribe'])
     ->whereIn('channel', ['email', 'sms', 'whatsapp'])->middleware(['signed', 'throttle:30,1']);
+Route::match(['get', 'post'], '/m/unsubscribe-email', [MarketingController::class, 'unsubscribeEmail'])->middleware(['signed', 'throttle:30,1'])->name('marketing.unsubscribe-email');
 Route::post('/subscribe', [MarketingController::class, 'subscribe'])->middleware('throttle:5,1')->name('newsletter.subscribe');
 Route::get('/subscribe/confirm', [MarketingController::class, 'confirm'])->middleware(['signed', 'throttle:10,1'])->name('newsletter.confirm');
 

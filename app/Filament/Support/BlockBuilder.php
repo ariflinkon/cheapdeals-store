@@ -27,7 +27,7 @@ class BlockBuilder
 {
     /** The home page's built-in sections (they fill themselves from the catalog; texts are optional overrides). */
     public const HOME_SECTIONS = ['home_hero' => 'heroicon-o-sparkles', 'home_why' => 'heroicon-o-shield-check', 'home_spotlight' => 'heroicon-o-trophy',
-        'home_tabs' => 'heroicon-o-squares-2x2', 'home_tools' => 'heroicon-o-calculator', 'home_people' => 'heroicon-o-user-group', 'home_stats' => 'heroicon-o-chart-bar'];
+        'home_tabs' => 'heroicon-o-squares-2x2', 'home_people' => 'heroicon-o-user-group', 'home_stats' => 'heroicon-o-chart-bar'];
 
     public static function make(string $name = 'blocks', bool $forProduct = false, bool $forHome = false): Builder
     {

@@ -3,6 +3,7 @@
 namespace App\Services\Checkout;
 
 use App\Events\OrderPaid;
+use App\Models\AbandonedCart;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Payments\PaymentException;
@@ -185,6 +186,12 @@ class PaymentService
         ])->save();
 
         SaleCounters::record($order);
+
+        // Whatever this customer left behind in the last 30 days needs no reminder any more.
+        AbandonedCart::query()->whereNull('recovered_at')
+            ->where(fn ($query) => $query->where('recovered_order_id', $order->id)
+                ->when($order->customer_email, fn ($query, $email) => $query->orWhere(fn ($query) => $query->where('email', $email)->where('updated_at', '>=', now()->subDays(30)))))
+            ->update(['recovered_at' => now(), 'recovered_order_id' => $order->id]);
 
         $order->addNote(__('checkout.note_paid', ['method' => $title.($channel ? " ({$channel})" : ''), 'txn' => $transactionId ?? '—']), system: true);
 

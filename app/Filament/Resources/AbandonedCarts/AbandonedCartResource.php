@@ -68,6 +68,7 @@ class AbandonedCartResource extends Resource
                 TextColumn::make('value')->label(__('Value'))->formatStateUsing(fn ($state) => money($state, 'BDT', false))->sortable(),
                 IconColumn::make('marketing_consent')->label(__('Consent'))->boolean(),
                 TextColumn::make('recoveredOrder.number')->label(__('Recovered'))->placeholder('—')
+                    ->state(fn (AbandonedCart $record) => $record->recovered_at ? $record->recoveredOrder?->number : null)
                     ->url(fn (AbandonedCart $record) => $record->recovered_order_id ? OrderResource::getUrl('view', ['record' => $record->recovered_order_id]) : null),
             ])
             ->filters([

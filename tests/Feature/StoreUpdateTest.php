@@ -4,15 +4,11 @@ namespace Tests\Feature;
 
 use App\Mail\MarketingEmail;
 use App\Models\Automation;
-use App\Models\Category;
 use App\Models\GiftCard;
-use App\Models\Menu;
 use App\Models\MessageTemplate;
 use App\Models\Order;
 use App\Models\PaymentEvent;
 use App\Models\Product;
-use App\Models\Tool;
-use App\Models\ToolUnlock;
 use App\Models\User;
 use App\Notifications\OrderDelivery;
 use App\Payments\PaymentException;
@@ -22,13 +18,11 @@ use App\Services\Checkout\SaleCounters;
 use App\Services\GiftCards\GiftCardService;
 use App\Services\Mail\MailSetup;
 use App\Services\Media\MediaLibrary;
-use App\Services\Tools\ToolService;
 use App\Support\CheckoutLayout;
 use App\Support\Settings;
 use App\Support\TextSearch;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\AnonymousNotifiable;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -37,7 +31,7 @@ use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
-/** Storefront update + bug audit (Dec 2026): image ratio, sales count, default passwords, tools export, checkout designs, fixes. */
+/** Storefront update + bug audit (Dec 2026): image ratio, sales count, default passwords, checkout designs, fixes. */
 class StoreUpdateTest extends TestCase
 {
     protected Product $product;
@@ -197,71 +191,6 @@ class StoreUpdateTest extends TestCase
         $this->assertSame(1, Product::query()->where(fn ($q) => TextSearch::orWhereContains($q, 'name', 'AUTOcad'))->count());
     }
 
-    // Part 1.6 + 2.4: tools mega menu, highlighted
-
-    public function test_header_shows_the_highlighted_tools_mega_menu_and_a_support_icon_card(): void
-    {
-        $main = Menu::query()->where('location', 'main')->firstOrFail();
-        $this->assertContains('tools', array_column($main->items, 'display'));
-
-        $page = $this->get(route('home'))->assertOk()
-            ->assertSee('id="mega-tools"', false)->assertSee('nav-tools-hl', false)
-            ->assertSee(route('tools.show', 'income-tax'), false)
-            ->assertSee('class="supc"', false)->assertDontSee('photos/support.webp', false);
-        $this->assertStringContainsString('<h4>'.e(__('tools.footer')), $page->getContent());
-    }
-
-    // Part 1.7: pay-per-export
-
-    public function test_export_fee_is_bought_once_and_unlocks_downloads_only(): void
-    {
-        $user = $this->makeUser();
-        $this->actingAs($user);
-        $tool = Tool::where('slug', 'income-tax')->firstOrFail();
-
-        $this->post(route('tools.buy', $tool), ['option' => 'export'])->assertNotFound(); // no export fee set
-        $tool->update(['export_fee_enabled' => true, 'export_price' => 20, 'export_formats' => ['pdf', 'excel'], 'export_hours' => 24]);
-        $this->assertSame(['pdf', 'excel'], $tool->fresh()->exportFormats());
-
-        $this->get('/tools/income-tax')->assertOk()->assertSee('data-export="excel"', false)->assertSee('id="tool-export-pay"', false)->assertDontSee('data-export="word"', false);
-
-        $this->post(route('tools.buy', $tool), ['option' => 'export'])->assertRedirectContains('/payment/test/');
-        $order = Order::latest('id')->firstOrFail();
-        $this->assertSame(ToolService::EXPORT, $order->items->first()->kind);
-        $this->assertSame('20.00', $order->total);
-        app(PaymentService::class)->markPaid($order->fresh(), 'test', 'Test');
-
-        $this->assertSame('export', ToolUnlock::sole()->scope);
-        $this->assertTrue(app(ToolService::class)->exportUnlocked($tool->fresh(), $user));
-        $this->assertSame(0, ToolUnlock::query()->full()->count()); // only downloads were bought, not the tool
-        $this->get('/tools/income-tax')->assertOk()->assertDontSee('id="tool-export-pay"', false);
-
-        // A refund takes the export access away.
-        $order->fresh()->update(['status' => 'refunded']);
-        $this->assertFalse(app(ToolService::class)->exportUnlocked($tool->fresh(), $user));
-    }
-
-    public function test_export_unlock_does_not_open_a_paid_tools_details(): void
-    {
-        $user = $this->makeUser();
-        $tool = Tool::where('slug', 'construction-cost')->firstOrFail();
-        ToolUnlock::create(['tool_id' => $tool->id, 'user_id' => $user->id, 'scope' => 'export', 'amount' => 20, 'expires_at' => now()->addDay()]);
-        $this->assertNull(app(ToolService::class)->access($tool, $user));
-    }
-
-    // Part 1.8: custom tool icon
-
-    public function test_uploaded_tool_icon_replaces_the_sprite_icon(): void
-    {
-        Storage::fake('uploads');
-        Storage::disk('uploads')->put('tools/icons/tax.svg', '<svg/>');
-        Tool::where('slug', 'income-tax')->update(['custom_icon' => 'tools/icons/tax.svg']);
-        Cache::forget(ToolService::CACHE_KEY);
-        $this->actingAs($this->makeUser());
-
-        $this->get('/tools')->assertOk()->assertSee('class="tico', false)->assertSee('tools/icons/tax.svg', false);
-    }
-
     // Part 1.9 + 2.7: checkout designs and payment banner
 
     public function test_every_checkout_design_renders_with_the_payment_banner_text(): void
@@ -280,29 +209,6 @@ class StoreUpdateTest extends TestCase
         $this->assertSame('/store/img/pay/checkout-pay-with-methods.webp', CheckoutLayout::paymentBanner()['image']);
         app(Settings::class)->set('checkout.template', 'nope');
         $this->assertSame('modern_split', CheckoutLayout::template());
-    }
-
-    // Customer dashboard: tools promotion
-
-    public function test_customer_dashboard_promotes_tools_related_to_what_they_bought_first(): void
-    {
-        $category = Category::create(['name' => ['en' => 'Engineering', 'bn' => 'ইঞ্জিনিয়ারিং']]);
-        $this->product->categories()->attach($category);
-        Tool::where('slug', 'construction-cost')->update(['category_ids' => [$category->id]]);
-        Cache::forget(ToolService::CACHE_KEY);
-
-        $user = $this->makeUser();
-        $order = Order::create(['status' => 'pending', 'total' => 500, 'customer_name' => 'A', 'customer_email' => $user->email, 'user_id' => $user->id]);
-        $order->items()->create(['product_id' => $this->product->id, 'name' => 'AutoCAD Guide', 'quantity' => 1, 'unit_price' => 500, 'total' => 500]);
-        Notification::fake();
-        app(PaymentService::class)->markPaid($order, 'test', 'Test');
-
-        $suggested = app(ToolService::class)->suggestedFor($user);
-        $this->assertSame('construction-cost', $suggested[0]['slug']);
-        $this->assertTrue($suggested[0]['related']);
-
-        $this->actingAs($user)->get(route('account.dashboard'))->assertOk()
-            ->assertSee('class="tpromo"', false)->assertSee(__('tools.promo.related'))->assertSee(route('tools.show', 'construction-cost'), false);
     }
 
     // Part 3: audit fixes
@@ -348,18 +254,6 @@ class StoreUpdateTest extends TestCase
         $user = User::where('email', 'someone@example.com')->sole();
         $this->assertTrue($user->email_marketing_consent);
         $this->assertNull($user->email_verified_at);
-    }
-
-    public function test_plans_with_no_price_are_not_sold(): void
-    {
-        $this->actingAs($this->makeUser());
-        $tool = Tool::where('slug', 'loan-emi')->firstOrFail();
-        $plan = $tool->plans->first();
-        $plan->update(['price' => 0]);
-
-        $this->post(route('tools.buy', $tool), ['option' => 'plan:'.$plan->id])->assertNotFound();
-        $this->get('/tools/loan-emi')->assertOk()->assertDontSee('value="plan:'.$plan->id.'"', false);
-        $this->assertSame(0, Order::count());
     }
 
     public function test_sales_count_adds_quantities_and_orders_paid_any_way_count_once(): void

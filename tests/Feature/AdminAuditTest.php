@@ -136,7 +136,7 @@ class AdminAuditTest extends TestCase
     {
         $category = Category::create(['name' => ['en' => 'Video courses', 'bn' => 'ভিডিও কোর্স']]);
         $main = Menu::query()->where('location', 'main')->firstOrFail(); // made by the migration
-        $this->assertSame(['categories', 'links', 'software', 'deals', 'tools', 'help', 'links'], array_column($main->items, 'display'));
+        $this->assertSame(['categories', 'links', 'software', 'deals', 'help', 'links'], array_column($main->items, 'display'));
 
         // Rename "Courses" and give it a mega menu column with its own links.
         $items = $main->items;
@@ -150,16 +150,14 @@ class AdminAuditTest extends TestCase
         $this->assertSame('All courses', $resolved[1]['label']);
         $this->assertSame('Video courses', $resolved[1]['children'][0]['label']);
         $this->assertSame('Excel', $resolved[1]['children'][0]['children'][0]['label']);
-        $this->assertContains('Tools', array_column($resolved, 'label'));
 
-        $this->get('/?lang=en')->assertOk()->assertSee('All courses')->assertSee('Excel')->assertSee('class="megain m-cols"', false)
-            ->assertSee(route('tools.index'), false);
+        $this->get('/?lang=en')->assertOk()->assertSee('All courses')->assertSee('Excel')->assertSee('class="megain m-cols"', false);
         $this->get('/admin/menus/'.$main->id.'/edit')->assertOk();
     }
 
-    public function test_free_tools_pages_and_account_menu(): void
+    public function test_there_is_no_tools_section_and_guests_get_an_account_menu(): void
     {
-        $this->get('/tools')->assertOk()->assertSee(route('tools.show', 'income-tax'), false);
+        $this->get('/tools')->assertNotFound();
 
         // Guests see log in + create account inside "My account", with language there too.
         $this->get('/')->assertOk()->assertSee('class="ddm accm"', false)->assertSee(route('register'), false)->assertSee(route('preferences.locale', 'en'), false);

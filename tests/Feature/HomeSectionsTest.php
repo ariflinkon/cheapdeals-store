@@ -13,15 +13,15 @@ class HomeSectionsTest extends TestCase
 {
     public function test_home_page_sections_can_be_reordered_hidden_edited_and_added(): void
     {
-        $this->get('/?lang=en')->assertOk()->assertSeeInOrder(['Low prices, no hassle', 'Handy tools and resources', 'Who buys from Cheap Deals']);
+        $this->get('/?lang=en')->assertOk()->assertSeeInOrder(['Low prices, no hassle', 'Who buys from Cheap Deals']);
 
         app(Settings::class)->setGroup('home', ['sections' => [
-            ['type' => 'home_tools', 'data' => ['heading' => ['bn' => 'টুলস', 'en' => 'Handy tools'], 'text' => ['bn' => '', 'en' => '']]],
+            ['type' => 'home_people', 'data' => ['heading' => ['bn' => 'ক্রেতা', 'en' => 'Our buyers'], 'text' => ['bn' => '', 'en' => '']]],
             ['type' => 'rich_text', 'data' => ['content' => ['bn' => '<p>স্বাগতম</p>', 'en' => '<p>Welcome to our shop</p>']]],
             ['type' => 'home_why', 'data' => ['hidden' => true]],
         ]]);
 
-        $this->get('/?lang=en')->assertOk()->assertSeeInOrder(['Handy tools', 'Welcome to our shop'])
+        $this->get('/?lang=en')->assertOk()->assertSeeInOrder(['Our buyers', 'Welcome to our shop'])
             ->assertDontSee('Low prices, no hassle')->assertDontSee('Who buys from Cheap Deals');
 
         $admin = $this->makeUser('admin');
