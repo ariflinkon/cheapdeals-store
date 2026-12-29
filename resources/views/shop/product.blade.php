@@ -1,6 +1,6 @@
 {{--
     Product page (ProductController::show): one sales page, top to bottom. Headline, what you get, the page sections built in the
-    admin, order form, proof, questions, last call. No shop chrome (breadcrumb, cart, wishlist, related grid): the only exit is #order.
+    admin, order form, proof, questions, last call. The site's own menu and footer stay; no breadcrumb, cart button, wishlist or related grid.
 --}}
 @extends('layouts.app')
 
@@ -87,7 +87,6 @@
 ]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @endpush
 
-@section('bare_header', 'sell')
 @section('body_class', 'sell')
 
 @section('content')

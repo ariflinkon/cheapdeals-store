@@ -28,7 +28,7 @@
     };
     $otherLocale = collect(config('shebafile.locales'))->except(app()->getLocale());
 @endphp
-<header @class(['hdr', 'bare' => $bare ?? false, 'sell' => ($bare ?? '') === 'sell']) id="hdr">
+<header @class(['hdr', 'bare' => $bare ?? false]) id="hdr">
     <div class="hin">
         <button type="button" class="mbo m-only" data-mob aria-controls="mob" aria-expanded="false"><x-ico n="grid"/>{{ __('store.menu') }}</button>
         <a class="logo" href="{{ route('home') }}" aria-label="{{ t(setting('general.site_name')) }}">
@@ -42,7 +42,6 @@
             <div class="sug" hidden data-none="{{ __('store.search_none') }}" data-all="{{ __('store.search_all_short') }}"></div>
         </form>
 
-        @if (($bare ?? '') === 'sell')<a class="btn hsell" href="#order">{{ __('store.product.order') }}</a>@endif
         <button type="button" class="ib thm" data-theme-toggle aria-label="{{ __('store.theme.toggle') }}" title="{{ __('store.theme.toggle') }}"><x-ico n="moon" class="t-moon"/><x-ico n="sun" class="t-sun"/></button>
         <a class="ib" href="{{ route('cart') }}" aria-label="{{ __('store.cart') }}"><x-ico n="cart"/><span class="bdg" @if (! $cartCount) hidden @endif>{{ bn_digits($cartCount) }}</span></a>
         {{-- My account: sign-in / sign-up or account links, plus language and currency. --}}

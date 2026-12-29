@@ -196,8 +196,10 @@ class ProductResource extends Resource
                                 TextInput::make('name')->label(__('admin.common.name'))->required()->maxLength(190),
                                 TextInput::make('version')->label(__('admin.products.version'))->maxLength(30),
                                 // Everything is delivered from Google Drive (files, folders, course videos): no uploads here.
-                                TextInput::make('external_url')->label(__('Google Drive link'))->url()->maxLength(2048)->required()
-                                    ->helperText(__('A Drive file or folder link. Buyers open or download it from there.'))->live(onBlur: true),
+                                TextInput::make('external_url')->label(__('Google Drive link'))->url()->maxLength(2048)
+                                    ->required(fn (Get $get) => blank($get('path'))) // files moved from the old shop live on the server
+                                    ->helperText(fn (Get $get) => blank($get('path')) ? __('A Drive file or folder link. Buyers open or download it from there.')
+                                        : __('This item is a file from the old site (:file). Leave the link empty to keep sending that file.', ['file' => basename((string) $get('path'))]))->live(onBlur: true),
                                 Toggle::make('drive_private')->label(__('Private Google Drive link: only buyers\' e-mails can open it'))->columnSpanFull()
                                     ->visible(fn (Get $get) => str_contains((string) $get('external_url'), 'drive.google.com') || str_contains((string) $get('external_url'), 'docs.google.com'))
                                     ->helperText(fn () => app(GoogleDrive::class)->configured()

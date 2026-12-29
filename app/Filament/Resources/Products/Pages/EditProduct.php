@@ -37,6 +37,19 @@ class EditProduct extends EditRecord
         ];
     }
 
+    /**
+     * The form shows only some of the product's meta. The rest (ad headlines, old address) must survive a save.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        $data['meta'] = array_merge((array) $this->getRecord()->meta, (array) ($data['meta'] ?? []));
+
+        return $data;
+    }
+
     /** The "Saved" message carries a View button straight to the product page. */
     protected function getSavedNotification(): ?Notification
     {

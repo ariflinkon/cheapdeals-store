@@ -4,6 +4,7 @@ namespace App\Filament\Support;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\Storefront;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\DateTimePicker;
@@ -214,12 +215,13 @@ class BlockBuilder
         return Product::query()->whereIn('id', $ids)->get(['id', 'name'])->mapWithKeys(fn ($p) => [$p->id => t($p->name)])->all();
     }
 
-    /** A short list of icons that read well on a store (Heroicons, already in Filament). */
+    /** Icons that read well on a store (Heroicons, already in Filament), then every drawing of the storefront's own sprite. */
     public static function icons(): array
     {
         return collect(['bolt', 'shield-check', 'arrow-down-tray', 'clock', 'star', 'heart', 'sparkles', 'check-badge', 'globe-alt',
             'device-phone-mobile', 'computer-desktop', 'document-text', 'academic-cap', 'chat-bubble-left-right', 'lifebuoy',
             'credit-card', 'gift', 'rocket-launch', 'light-bulb', 'cog-6-tooth', 'lock-closed', 'currency-bangladeshi', 'users', 'play-circle'])
-            ->mapWithKeys(fn ($i) => ['heroicon-o-'.$i => str_replace('-', ' ', $i)])->all();
+            ->mapWithKeys(fn ($i) => ['heroicon-o-'.$i => str_replace('-', ' ', $i)])
+            ->union(collect(Storefront::ICONS)->mapWithKeys(fn ($i) => [$i => $i]))->all();
     }
 }

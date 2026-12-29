@@ -172,5 +172,6 @@
     "Automatic": "স্বয়ংক্রিয়",
     "Checklist": "টিক দেওয়া তালিকা",
     "Short names side by side": "ছোট নাম, পাশাপাশি",
-    "Problems, last paragraph as the answer": "সমস্যার তালিকা, শেষ অনুচ্ছেদে সমাধান"
+    "Problems, last paragraph as the answer": "সমস্যার তালিকা, শেষ অনুচ্ছেদে সমাধান",
+    "This item is a file from the old site (:file). Leave the link empty to keep sending that file.": "এটি পুরোনো সাইটের আপলোড করা ফাইল (:file)। লিংকের ঘর খালি রাখলে এই ফাইলটাই যাবে।"
 }
