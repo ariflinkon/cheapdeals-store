@@ -17,10 +17,20 @@
     $whatsapp = setting('general.whatsapp');
     ['title' => $headerTitle, 'items' => $headerMenu] = menu('header');
     $mobileMenu = menu('mobile')['items'] ?: $headerMenu;
+    // Phone menu: plain links, and menu items with sub-links.
+    $menuLinks = $main->reject(fn ($item) => $item['display'] === 'categories')->concat($mobileMenu)->reject(fn ($item) => ! empty($item['children']));
+    $menuGroups = $main->where('display', 'links')->concat($mobileMenu)->filter(fn ($item) => ! empty($item['children']))->values();
+    $menuUrl = fn (array $item) => $item['url'] ?: match ($item['display'] ?? null) {
+        'deals' => route('shop', ['deal' => 1]),
+        'software' => route('shop', ['type' => 'software']),
+        'help' => feature('knowledge_base') && Route::has('help.index') ? route('help.index') : route('support.create'),
+        default => null,
+    };
+    $otherLocale = collect(config('shebafile.locales'))->except(app()->getLocale());
 @endphp
-<header @class(['hdr', 'bare' => $bare ?? false]) id="hdr">
+<header @class(['hdr', 'bare' => $bare ?? false, 'sell' => ($bare ?? '') === 'sell']) id="hdr">
     <div class="hin">
-        <button type="button" class="ib m-only" data-mob aria-label="{{ __('store.menu') }}" aria-controls="mob" aria-expanded="false"><x-ico n="menu"/></button>
+        <button type="button" class="mbo m-only" data-mob aria-controls="mob" aria-expanded="false"><x-ico n="grid"/>{{ __('store.menu') }}</button>
         <a class="logo" href="{{ route('home') }}" aria-label="{{ t(setting('general.site_name')) }}">
             <img class="lg-l" src="/brand/cheapdeals-logo.webp" width="770" height="123" alt="Cheap Deals">
             <img class="lg-d" src="/brand/cheapdeals-logo-white.webp" width="736" height="116" alt="Cheap Deals">
@@ -32,6 +42,7 @@
             <div class="sug" hidden data-none="{{ __('store.search_none') }}" data-all="{{ __('store.search_all_short') }}"></div>
         </form>
 
+        @if (($bare ?? '') === 'sell')<a class="btn hsell" href="#order">{{ __('store.product.order') }}</a>@endif
         <button type="button" class="ib thm" data-theme-toggle aria-label="{{ __('store.theme.toggle') }}" title="{{ __('store.theme.toggle') }}"><x-ico n="moon" class="t-moon"/><x-ico n="sun" class="t-sun"/></button>
         <a class="ib" href="{{ route('cart') }}" aria-label="{{ __('store.cart') }}"><x-ico n="cart"/><span class="bdg" @if (! $cartCount) hidden @endif>{{ bn_digits($cartCount) }}</span></a>
         {{-- My account: sign-in / sign-up or account links, plus language and currency. --}}
@@ -229,55 +240,57 @@
 </header>
 
 {{-- Mobile drawer --}}
-<div class="mob" id="mob" aria-label="{{ __('store.menu') }}" hidden>
-    <div class="row" style="justify-content:space-between">
-        <a class="logo" href="{{ route('home') }}"><img class="lg-l" src="/brand/cheapdeals-logo.webp" width="770" height="123" alt="Cheap Deals"><img class="lg-d" src="/brand/cheapdeals-logo-white.webp" width="736" height="116" alt="Cheap Deals"></a>
-        <button type="button" class="ib" data-mob-close aria-label="{{ __('store.close') }}"><x-ico n="x"/></button>
+{{-- Phone menu: a full-screen shop browser that rises from the bottom. Categories stand on the left, their products open on the right,
+     the plain links of the admin menus run across the top and the account tools sit at thumb height. --}}
+<div class="mob" id="mob" role="dialog" aria-modal="true" aria-label="{{ __('store.menu') }}" hidden>
+    <div class="mbt">
+        <form class="msr" action="{{ route('search') }}" method="get" role="search"><x-ico n="search"/><input type="search" name="q" placeholder="{{ __('store.search_placeholder') }}" aria-label="{{ __('store.search') }}"></form>
+        <button type="button" class="mbx" data-mob-close aria-label="{{ __('store.close') }}"><x-ico n="x"/></button>
     </div>
-    <form class="msr" action="{{ route('search') }}" method="get" role="search"><x-ico n="search"/><input type="search" name="q" placeholder="{{ __('store.search_placeholder') }}" aria-label="{{ __('store.search') }}"></form>
-    @foreach ($main as $item)
-        @switch($item['display'])
-            @case('categories')
-                <details open><summary>{{ $item['label'] }}<x-ico n="down"/></summary>
-                    @foreach ($cats as $cat)
-                        <a href="{{ route('category.show', $cat['slug']) }}"><x-ico n="{{ $cat['icon'] }}" class="two"/>{{ t($cat['name']) }}<small>{{ bn_digits($cat['count']) }}</small></a>
+    <nav class="mbl" aria-label="{{ __('store.menu') }}">
+        <a href="{{ route('shop') }}">{{ __('store.shop.title') }}</a>
+        @foreach ($menuLinks as $item)
+            @if ($url = $menuUrl($item))<a href="{{ $url }}" @if ($item['new_tab'] ?? false) target="_blank" rel="noopener" @endif>{{ $item['label'] }}@if ($item['badge'] ?? null)<small>{{ $item['badge'] }}</small>@endif</a>@endif
+        @endforeach
+    </nav>
+    <div class="mbg">
+        <div class="mbr" role="tablist" aria-orientation="vertical" aria-label="{{ __('store.categories') }}">
+            @foreach ($cats as $i => $cat)
+                <button type="button" role="tab" id="mbt{{ $i }}" aria-controls="mbp{{ $i }}" aria-selected="{{ $i ? 'false' : 'true' }}" data-mtab><x-ico n="{{ $cat['icon'] }}"/>{{ t($cat['name']) }}</button>
+            @endforeach
+            @foreach ($menuGroups as $g => $item)
+                <button type="button" role="tab" id="mbtg{{ $g }}" aria-controls="mbpg{{ $g }}" aria-selected="{{ $cats || $g ? 'false' : 'true' }}" data-mtab><x-ico n="{{ ! empty($item['icon']) ? \App\Support\Storefront::heroIcon($item['icon']) : 'list' }}"/>{{ $item['label'] }}</button>
+            @endforeach
+        </div>
+        <div class="mbps">
+            @foreach ($cats as $i => $cat)
+                <div class="mbp" role="tabpanel" id="mbp{{ $i }}" aria-labelledby="mbt{{ $i }}" @if ($i) hidden @endif>
+                    @foreach ($cat['products'] as $p)
+                        <a class="mbi" href="{{ route('product.show', $p['slug']) }}">
+                            @include('partials.store.thumb', ['src' => \App\Support\Thumbnails::url($p['path'], 240), 'type' => $p['type'], 'w' => 72])
+                            <span><b>{{ t($p['name']) }}</b><i>{{ $p['price'] > 0 ? money($p['price']) : __('store.free') }}</i></span></a>
                     @endforeach
-                </details>
-                @break
-            @case('deals')
-                <a href="{{ $item['url'] ?: route('shop', ['deal' => 1]) }}">{{ $item['label'] }}<span class="bdg">{{ bn_digits($nav['sale_count']) }}</span></a>
-                @break
-            @case('software')
-                <a href="{{ $item['url'] ?: route('shop', ['type' => 'software']) }}">{{ $item['label'] }}</a>
-                @break
-            @case('help')
-                <a href="{{ $item['url'] ?: (feature('knowledge_base') && Route::has('help.index') ? route('help.index') : route('support.create')) }}">{{ $item['label'] }}</a>
-                @break
-            @default
-                @if ($item['children'])
-                    <details><summary>{{ $item['label'] }}<x-ico n="down"/></summary>
-                        @foreach ($item['children'] as $child)
-                            @if ($child['url'])<a href="{{ $child['url'] }}" @if ($child['new_tab']) target="_blank" rel="noopener" @endif>{{ $child['label'] }}</a>@elseif ($child['children'])<span class="mddh">{{ $child['label'] }}</span>@endif
-                            @foreach ($child['children'] as $link)<a class="sub" href="{{ $link['url'] }}">{{ $link['label'] }}</a>@endforeach
-                        @endforeach
-                        @if ($item['url'])<a href="{{ $item['url'] }}">{{ __('store.view_all') }}</a>@endif
-                    </details>
-                @elseif ($item['url'])
-                    <a href="{{ $item['url'] }}" @if ($item['new_tab']) target="_blank" rel="noopener" @endif>{{ $item['label'] }}@if ($item['badge'])<span class="bdg">{{ $item['badge'] }}</span>@endif</a>
-                @endif
-        @endswitch
-    @endforeach
-    @foreach ($mobileMenu as $item)
-        @if (! empty($item['children']))
-            <details><summary>{{ $item['label'] }}<x-ico n="down"/></summary>
-                @foreach ($item['children'] as $child)
-                    @if ($child['url'])<a href="{{ $child['url'] }}" @if ($child['new_tab']) target="_blank" rel="noopener" @endif>@if ($child['icon'])<x-ico n="{{ \App\Support\Storefront::heroIcon($child['icon']) }}" class="two"/>@endif{{ $child['label'] }}</a>@endif
-                @endforeach
-            </details>
-        @elseif ($item['url'])
-            <a href="{{ $item['url'] }}" @if ($item['new_tab']) target="_blank" rel="noopener" @endif>{{ $item['label'] }}@if ($item['badge'])<span class="bdg">{{ $item['badge'] }}</span>@endif</a>
-        @endif
-    @endforeach
-    <button type="button" class="mob-thm" data-theme-toggle><x-ico n="moon" class="t-moon"/><x-ico n="sun" class="t-sun"/><span class="t-moon">{{ __('store.theme.dark') }}</span><span class="t-sun">{{ __('store.theme.light') }}</span></button>
+                    @foreach ($cat['children'] as $child)<a class="mbs" href="{{ route('category.show', $child['slug']) }}">{{ t($child['name']) }}</a>@endforeach
+                    <a class="btn out sm" href="{{ route('category.show', $cat['slug']) }}">{{ __('store.view_all') }} ({{ bn_digits($cat['count']) }})</a>
+                </div>
+            @endforeach
+            @foreach ($menuGroups as $g => $item)
+                <div class="mbp" role="tabpanel" id="mbpg{{ $g }}" aria-labelledby="mbtg{{ $g }}" @if ($cats || $g) hidden @endif>
+                    @foreach ($item['children'] as $child)
+                        @if ($child['url'])<a class="mbs" href="{{ $child['url'] }}" @if ($child['new_tab']) target="_blank" rel="noopener" @endif>{{ $child['label'] }}</a>@elseif ($child['children'])<b class="mbh">{{ $child['label'] }}</b>@endif
+                        @foreach ($child['children'] ?? [] as $link)<a class="mbs" href="{{ $link['url'] }}">{{ $link['label'] }}</a>@endforeach
+                    @endforeach
+                    @if ($item['url'])<a class="btn out sm" href="{{ $item['url'] }}">{{ __('store.view_all') }}</a>@endif
+                </div>
+            @endforeach
+        </div>
+    </div>
+    <div class="mbd">
+        <a href="{{ route('home') }}"><x-ico n="home"/>{{ __('store.shop.home') }}</a>
+        <a href="{{ route('account.downloads') }}"><x-ico n="dl"/>{{ __('store.footer.downloads') }}</a>
+        @foreach ($otherLocale as $code => $meta)
+            <a href="{{ route('preferences.locale', $code) }}" hreflang="{{ $meta['hreflang'] }}" rel="nofollow"><x-ico n="globe"/>{{ $meta['native'] }}</a>
+        @endforeach
+        <button type="button" data-theme-toggle><x-ico n="moon" class="t-moon"/><x-ico n="sun" class="t-sun"/><span class="t-moon">{{ __('store.theme.dark_short') }}</span><span class="t-sun">{{ __('store.theme.light_short') }}</span></button>
+    </div>
 </div>
-<div class="scrim" data-scrim hidden></div>

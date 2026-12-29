@@ -24,10 +24,11 @@
                     @foreach ($field['options'] as $option)<option value="{{ $option }}" @selected($value === $option)>{{ $option }}</option>@endforeach
                 </select>
             @elseif ($field['type'] === 'tel')
-                <input class="f" type="tel" id="{{ $id }}" name="{{ $field['name'] }}" value="{{ $value }}" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="01XXXXXXXXX" @if ($field['required']) required @endif>
+                <input class="f" type="tel" id="{{ $id }}" name="{{ $field['name'] }}" value="{{ $value }}" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="01XXXXXXXXX" pattern="\+?[0-9০-৯ \-]{10,16}" title="{{ __('checkout.phone_invalid') }}" @error($key) aria-invalid="true" @enderror @if ($field['required']) required @endif>
             @else
                 <input class="f" type="text" id="{{ $id }}" name="{{ $field['name'] }}" value="{{ $value }}" maxlength="{{ $field['name'] === 'district' ? 60 : 1000 }}" @if ($field['name'] === 'district') autocomplete="address-level2" @endif @if ($field['required']) required @endif>
             @endif
+            @error($key)<p class="err">{{ $message }}</p>@enderror
         </div>
     @endif
 @endforeach

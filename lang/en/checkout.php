@@ -17,6 +17,7 @@ return [
     'name' => 'Full name',
     'email' => 'E-mail',
     'email_hint' => 'Your files and download links are sent to this address.',
+    'phone_invalid' => 'This mobile number is not right. Enter all 11 digits, starting with 01.',
     'phone' => 'Mobile number',
     'note' => 'Note (optional)',
     'fields' => ['phone' => 'Mobile number', 'district' => 'District', 'note' => 'Order note'],

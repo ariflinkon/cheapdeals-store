@@ -39,7 +39,7 @@ class CheckoutSettings extends SettingsPage
 
     protected function mutateBeforeFill(array $values): array
     {
-        return $values + ['template' => 'modern_split', 'show_payment_banner_text' => true];
+        return $values + ['template' => 'modern_split', 'show_payment_banner_text' => true, 'recent_orders' => true];
     }
 
     protected function fields(): array
@@ -48,6 +48,8 @@ class CheckoutSettings extends SettingsPage
             Section::make()->columns(2)->schema([
                 Toggle::make('auto_complete_digital')->label(__('Mark paid orders Completed right away (digital delivery)'))->columnSpanFull(),
                 Toggle::make('require_phone')->label(__('Mobile number required at checkout'))->columnSpanFull(),
+                Toggle::make('recent_orders')->label(__('Show recent orders on the product and checkout pages'))
+                    ->helperText(__('Three orders show; the button opens up to five. Phone and e-mail stay masked.'))->columnSpanFull(),
                 TextInput::make('pending_expiry_hours')->label(__('Cancel unpaid orders after (hours)'))->numeric()->minValue(1)->maxValue(720),
                 TextInput::make('terms_page_url')->label(__('Terms page URL (adds an "I agree" checkbox)'))->url(),
             ]),
@@ -100,7 +102,7 @@ class CheckoutSettings extends SettingsPage
                         'required' => __('Required'), 'optional' => __('Optional'), 'hidden' => __('Hidden'),
                     ])->placeholder(__('Use the switch above')),
                     Select::make('field_district')->label(__('District'))->native(false)->options($modes)->default('optional'),
-                    Select::make('field_note')->label(__('Order note'))->native(false)->options($modes)->default('optional'),
+                    Select::make('field_note')->label(__('Order note'))->native(false)->options($modes)->default('hidden')->placeholder(__('Hidden')),
                     Repeater::make('custom_fields')->label(__('Your own questions'))->columnSpanFull()->columns(4)->defaultItems(0)
                         ->addActionLabel(__('Add a question'))
                         ->itemLabel(fn (array $state) => $state['label']['en'] ?? $state['label']['bn'] ?? null)

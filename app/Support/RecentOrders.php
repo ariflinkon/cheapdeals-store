@@ -6,17 +6,20 @@ use App\Models\Order;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Social proof on the checkout page: the latest orders with the buyer's phone and e-mail masked.
+ * Social proof on the checkout and product pages (Settings → Checkout can hide it): the latest orders with the buyer's phone and e-mail masked.
  * Cached as plain arrays for a minute (models must never go into the file cache).
  */
 class RecentOrders
 {
-    public const LIMIT = 10;
+    /** Shown at first, and after "More" is pressed. */
+    public const SHOWN = 3;
+
+    public const LIMIT = 5;
 
     /** @return list<array{name: string, phone: ?string, email: ?string, item: ?string, status: string, at: string}> */
     public static function latest(): array
     {
-        return Cache::remember('storefront.recent_orders', 60, fn () => Order::query()
+        return Cache::remember('storefront.recent_orders.v2', 60, fn () => Order::query()
             ->whereIn('status', ['pending', 'completed'])
             ->with('items:id,order_id,name')
             ->latest('id')->limit(self::LIMIT)

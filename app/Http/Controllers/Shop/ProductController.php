@@ -44,18 +44,8 @@ class ProductController extends Controller
         // Order bumps and "bought together" are ticked inside the order form (simple products only).
         $simple = fn ($query) => $query->live()->whereDoesntHave('variants', fn ($v) => $v->where('is_active', true));
         $bumps = $product->relatedProducts('order_bump')->tap($simple)->get();
-        $related = $product->relatedProducts('related')->inCatalog()->limit(4)->get();
-        if ($related->count() < 4) {
-            $categoryIds = $product->categories->pluck('id');
-            $related = $related->concat(Storefront::catalog()->where('products.id', '!=', $product->id)
-                ->whereNotIn('products.id', $related->pluck('id'))
-                ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $categoryIds))
-                ->orderByDesc('sales_count')->limit(4 - $related->count())->get());
-        }
-        $related->loadMissing('categories');
         $together = $product->relatedProducts('frequently_bought')->tap($simple)->whereNotIn('products.id', $bumps->pluck('id'))->limit(4)->get();
 
-        $primary = $product->categories->firstWhere('pivot.is_primary', true) ?? $product->categories->first();
         $gallery = collect($product->gallery ?? [])->filter()->map(fn ($path) => [
             'full' => Thumbnails::url($path, 1200), 'thumb' => Thumbnails::url($path, 240),
         ])->filter(fn ($img) => $img['full'])->values();
@@ -73,16 +63,12 @@ class ProductController extends Controller
         // Recently viewed products (session only, newest first).
         $recentIds = collect($request->session()->get('recently_viewed', []))->reject(fn ($id) => $id === $product->id)->values();
         $request->session()->put('recently_viewed', collect([$product->id])->merge($recentIds)->take(9)->all());
-        $recent = $recentIds->isEmpty() ? collect()
-            : Storefront::productsByIds($recentIds->take(4)->all())->reject(fn ($p) => $related->contains('id', $p->id))->values();
 
         return view('shop.product', [
             'product' => $product,
-            'category' => $primary,
             'image' => Storefront::image($product, 720),
             'gallery' => $gallery,
             'bumps' => $bumps,
-            'related' => $related,
             'together' => $together,
             'description' => $this->description($product),
             'blocks' => filled($product->blocks) ? app(BlockResolver::class)->resolve($product->blocks, $product) : [],
@@ -91,8 +77,6 @@ class ProductController extends Controller
             'distribution' => $showReviews ? $reviewService->distribution($product) : [],
             'reviewBlock' => $showReviews ? $reviewService->blockReason(auth('web')->user(), $product) : 'closed',
             'questions' => $questions,
-            'wishlisted' => in_array($product->id, Storefront::wishlistIds(), true),
-            'recent' => $recent,
             // Social proof beside the order form, as on the checkout page (same switch, cached for a minute).
             'recentOrders' => setting('checkout.recent_orders', true) ? RecentOrders::latest() : [],
             'video' => Storefront::embedUrl($product->demo_video_url),

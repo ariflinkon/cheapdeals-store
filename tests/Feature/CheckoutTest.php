@@ -94,10 +94,15 @@ class CheckoutTest extends TestCase
         $this->post(route('cart.add', $this->product->id));
 
         $page = $this->get(route('checkout'))->assertOk()
-            ->assertSee('Rahim Uddin 1')->assertSee('ra***@gmail.com')->assertSee(bn_digits('017****8901'))
-            ->assertDontSee('rahim1@gmail.com')->assertDontSee(bn_digits('01712348901'))->assertDontSee('Rahim Uddin 7');
+            ->assertSee('Rahim Uddin 6')->assertSee('ra***@gmail.com')->assertSee(bn_digits('017****8906'))
+            ->assertDontSee('rahim6@gmail.com')->assertDontSee(bn_digits('01712348906'))->assertDontSee('Rahim Uddin 7')
+            ->assertSee('Rahim Uddin 2')->assertDontSee('Rahim Uddin 1');
         $this->assertSame(1, substr_count($page->getContent(), 'data-recent-more'));
+        $this->assertSame(2, substr_count($page->getContent(), 'hidden data-more')); // three show, two wait behind the button
         $this->assertSame('017****8901', RecentOrders::maskPhone('+8801712348901'));
+
+        app(Settings::class)->set('checkout.recent_orders', false);
+        $this->get(route('checkout'))->assertOk()->assertDontSee('data-recent', false);
     }
 
     public function test_x_hash_is_base64_hmac_sha512_of_the_value_with_the_raw_key(): void

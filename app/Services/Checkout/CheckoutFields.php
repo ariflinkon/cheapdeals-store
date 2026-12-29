@@ -17,6 +17,7 @@ class CheckoutFields
     {
         $default = match ($field) {
             'phone' => setting('checkout.require_phone', true) ? 'required' : 'optional',
+            'note' => 'hidden', // buyers of downloads have nothing to add; Settings → Checkout can bring it back
             default => 'optional',
         };
         $mode = setting('checkout.field_'.$field) ?: $default;

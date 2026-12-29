@@ -53,6 +53,9 @@ class BlockBuilder
             static::block('rich_text', 'heroicon-o-document-text', [
                 RichEditor::make('content.bn')->label(__('Text').' (বাংলা)')->fileAttachmentsDisk('uploads')->fileAttachmentsDirectory('pages'),
                 RichEditor::make('content.en')->label(__('Text').' (English)')->fileAttachmentsDisk('uploads')->fileAttachmentsDirectory('pages'),
+                Select::make('look')->label(__('List look (product pages)'))->native(false)->placeholder(__('Automatic'))->options([
+                    'check' => __('Checklist'), 'chips' => __('Short names side by side'), 'problem' => __('Problems, last paragraph as the answer'),
+                ]),
             ]),
             static::block('features', 'heroicon-o-squares-2x2', [
                 ...static::pair('heading', __('Heading')),

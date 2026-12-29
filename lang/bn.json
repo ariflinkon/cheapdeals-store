@@ -165,5 +165,12 @@
     "Day by day": "দিন অনুযায়ী",
     "By campaign and automation": "ক্যাম্পেইন ও অটোমেশন অনুযায়ী",
     "Why messages failed": "মেসেজ ব্যর্থ হওয়ার কারণ",
-    "Every message: who got it, who saw it, who clicked": "প্রতিটা মেসেজ: কে পেয়েছে, কে দেখেছে, কে ক্লিক করেছে"
+    "Every message: who got it, who saw it, who clicked": "প্রতিটা মেসেজ: কে পেয়েছে, কে দেখেছে, কে ক্লিক করেছে",
+    "Show recent orders on the product and checkout pages": "প্রোডাক্ট ও চেকআউট পেজে সাম্প্রতিক অর্ডার দেখান",
+    "Three orders show; the button opens up to five. Phone and e-mail stay masked.": "শুরুতে ৩টি অর্ডার দেখা যাবে, বাটনে চাপলে সর্বোচ্চ ৫টি। ফোন ও ইমেইলের মাঝের অংশ লুকানো থাকে।",
+    "List look (product pages)": "তালিকার ধরন (প্রোডাক্ট পেজ)",
+    "Automatic": "স্বয়ংক্রিয়",
+    "Checklist": "টিক দেওয়া তালিকা",
+    "Short names side by side": "ছোট নাম, পাশাপাশি",
+    "Problems, last paragraph as the answer": "সমস্যার তালিকা, শেষ অনুচ্ছেদে সমাধান"
 }

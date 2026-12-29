@@ -2,6 +2,7 @@
 
 // Shared words of the store's e-mails (App\Services\Mail\BrandedMail and the order e-mails).
 return [
+    'test' => ['subject' => '[Test] :site order e-mail sample', 'note' => 'This is a test. Customers get an e-mail like this after they order.', 'where' => 'Not in the inbox? Look in Spam and Promotions.'],
     'button_fallback' => 'Button not working? Copy this link into your browser (":action"):',
     'discount' => 'Discount',
     'total' => 'Total',

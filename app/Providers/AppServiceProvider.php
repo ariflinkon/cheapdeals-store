@@ -54,6 +54,9 @@ class AppServiceProvider extends ServiceProvider
         // Catch N+1 queries while developing; never in production.
         Model::preventLazyLoading(! $this->app->isProduction());
 
+        // Page sections hold rich text inside blocks inside the form: deeper than Livewire's limit of 10.
+        config(['livewire.payload.max_nesting_depth' => 40]);
+
         // Admin uploads (media library, product files) up to 100 MB; Livewire's own default is 12 MB.
         if (config('livewire.temporary_file_upload.rules') === null) {
             config(['livewire.temporary_file_upload.rules' => ['required', 'file', 'max:102400']]);

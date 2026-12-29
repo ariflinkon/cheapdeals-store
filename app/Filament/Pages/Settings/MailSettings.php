@@ -4,6 +4,7 @@ namespace App\Filament\Pages\Settings;
 
 use App\Services\Mail\BrandedMail;
 use App\Services\Mail\EmailProviders;
+use App\Services\Mail\EmailTemplates;
 use App\Services\Mail\MailSetup;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -214,11 +215,11 @@ class MailSettings extends SettingsPage
                     MailSetup::refresh();
                     $mailer = $data['which'] === 'marketing' ? MailSetup::marketingMailer() : (string) config('mail.default');
                     try {
-                        Mail::mailer($mailer)->raw(
-                            t(setting('general.site_name')).": e-mail works.\n\nSent through: {$mailer}\nFrom: ".config('mail.from.address'),
-                            fn ($m) => $m->to($data['to'])->subject(t(setting('general.site_name')).' test e-mail')
-                        );
-                        Notification::make()->title(__('Sent to :email through :mailer', ['email' => $data['to'], 'mailer' => $mailer]))->success()->send();
+                        // The real design with sample data: a bare line of text tends to land in spam and shows nothing useful.
+                        Mail::mailer($mailer)->html(EmailTemplates::sampleOrderEmail(),
+                            fn ($m) => $m->to($data['to'])->subject(__('mail.test.subject', ['site' => BrandedMail::siteName()])));
+                        Notification::make()->title(__('Sent to :email through :mailer', ['email' => $data['to'], 'mailer' => $mailer]))
+                            ->body(__('mail.test.where'))->success()->persistent()->send();
                     } catch (Throwable $e) {
                         Notification::make()->title(__('Sending failed'))->body(mb_substr($e->getMessage(), 0, 300))->danger()->persistent()->send();
                     }

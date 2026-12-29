@@ -4,7 +4,7 @@
 return [
     'skip' => 'Skip to content',
     'menu' => 'Menu',
-    'theme' => ['toggle' => 'Light / dark mode', 'dark' => 'Switch to dark mode', 'light' => 'Switch to light mode'],
+    'theme' => ['dark_short' => 'Dark mode', 'light_short' => 'Light mode', 'toggle' => 'Light / dark mode', 'dark' => 'Switch to dark mode', 'light' => 'Switch to light mode'],
     'from' => 'From',
     'more' => 'More',
     'close' => 'Close',
@@ -214,6 +214,7 @@ return [
         'order_now' => 'Order now',
         'order_title' => 'Order form',
         'order_text' => 'Fill in three details and pay. The file goes to this e-mail, so check the address once.',
+        'last_call' => 'Enter your name and e-mail, pay, and your order is done.',
         'related' => 'Often bought with this',
         'bundle' => 'What\'s in this bundle',
         'preview' => 'Watch the free preview',

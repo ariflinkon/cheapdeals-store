@@ -159,6 +159,24 @@ class EmailTemplates
         return [$text, $blocks];
     }
 
+    /** The order e-mail as a customer gets it, with sample data (Settings → E-mail → Send test e-mail). */
+    public static function sampleOrderEmail(): string
+    {
+        [$text, $blocks] = static::sampleVariables();
+        $site = BrandedMail::siteName();
+        $line = fn (string $value) => BrandedMail::line($value);
+
+        return BrandedMail::wrap(
+            $line(__('mail.test.note'))
+            .$line(__('delivery.mail.greeting', ['name' => $text['customer_name']]))
+            .$line(__('delivery.mail.intro', ['number' => $text['order_number']]))
+            .BrandedMail::label(__('mail.delivery.files')).$blocks['drive_links'].$blocks['downloads_button']
+            .$blocks['product_list'],
+            __('mail.test.note'),
+            __('mail.test.subject', ['site' => $site]),
+        );
+    }
+
     protected static function paragraphs(string $text): array
     {
         return array_values(array_filter(array_map('trim', preg_split("/\R{2,}/", $text))));

@@ -87,7 +87,7 @@ class CheckoutController extends Controller
             'bumps.*' => ['integer'],
             'terms' => [setting('checkout.terms_page_url') ? 'accepted' : 'nullable'],
             'checkout_token' => ['required', 'string', 'size:40'],
-        ] + CheckoutFields::rules());
+        ] + CheckoutFields::rules(), ['phone.regex' => __('checkout.phone_invalid')]);
         $data['custom_fields'] = CheckoutFields::answers((array) ($data['fields'] ?? []));
         Captcha::verify($request, 'checkout');
 

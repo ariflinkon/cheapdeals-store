@@ -19,7 +19,7 @@ $faq = fn (array $items): array => ['type' => 'faq', 'data' => [
     'heading' => $bn('কেনার আগে যা জানতে চান'),
     'items' => array_map(fn ($q, $a) => ['question' => $bn($q), 'answer' => $bn('<p>'.$a.'</p>')], array_keys($items), $items),
 ]];
-$list = fn (string $heading, array $items, string $note = ''): array => ['type' => 'rich_text', 'data' => [
+$list = fn (string $heading, array $items, string $note = '', string $look = ''): array => ['type' => 'rich_text', 'data' => ($look ? ['look' => $look] : []) + [
     'content' => $bn('<h2>'.$heading.'</h2><ul><li>'.implode('</li><li>', $items).'</li></ul>'.($note ? '<p>'.$note.'</p>' : '')),
 ]];
 $chapters = fn (string $heading, array $items, string $note = ''): array => ['type' => 'rich_text', 'data' => [
@@ -51,7 +51,7 @@ $products = [
                 'সারাদিন বিক্রি করেও রাতে হিসাব মেলাতে গিয়ে মাথা ঘুরে যায়', 'কোন পণ্য কতটা আছে আন্দাজে বলতে হয়, হঠাৎ দেখেন স্টক শেষ',
                 'কে কত বাকি রেখেছে খাতা ঘেঁটে বের করতে হয়', 'মাস শেষে লাভ হলো নাকি লোকসান, নিশ্চিত করে বলতে পারেন না',
                 'খরচ, কেনাকাটা আর বিক্রি আলাদা খাতা বা মোবাইল নোটে ছড়িয়ে আছে',
-            ], 'যে হিসাব আপনি দেখতে পান না, সেই হিসাবেই টাকা হারায়। সমাধান জটিল সফটওয়্যার নয়, আপনার চেনা Excel-এ একটি গোছানো সিস্টেম।'),
+            ], 'যে হিসাব আপনি দেখতে পান না, সেই হিসাবেই টাকা হারায়। সমাধান জটিল সফটওয়্যার নয়, আপনার চেনা Excel-এ একটি গোছানো সিস্টেম।', 'problem'),
             $features('একটি Excel ফাইল, দোকানের সব দিক', 2, [
                 ['barchart', 'বিজনেস ড্যাশবোর্ড', 'ব্যবসার আসল অবস্থা এক নজরে দেখুন, খাতা ঘাঁটার দরকার নেই।'],
                 ['cart', 'বিক্রি ও কেনাকাটা', 'প্রতিদিনের বিক্রি ও কেনাকাটার হিসাব থাকবে গোছানো।'],
@@ -205,7 +205,7 @@ $products = [
         ],
     ],
     [
-        'slug' => 'income-tax-return-course-2026-2027', 'legacy_id' => 820, 'type' => 'download', 'categories' => ['courses', 'business'], 'featured' => true,
+        'slug' => 'income-tax-return-course-2026-2027', 'legacy_id' => 820, 'type' => 'course', 'categories' => ['courses', 'business'], 'featured' => true,
         'name' => ['bn' => 'ইনকাম ট্যাক্স ই-রিটার্ন কোর্স ২০২৬-২০২৭', 'en' => 'Income tax e-return course 2026-2027'],
         'price' => 390, 'sale' => 190, 'image' => 'tax',
         'intro' => $intro('প্রতি বছর অন্যকে দিয়ে করাবেন কেন? এবার নিজেই শিখুন', 'নিজের Income Tax Return তৈরি ও অনলাইনে Submit করার A to Z পদ্ধতি, সহজ বাংলায়।', [
@@ -231,7 +231,7 @@ $products = [
         ],
     ],
     [
-        'slug' => 'e-gp-tender-dropping', 'legacy_id' => 99, 'type' => 'download', 'categories' => ['courses', 'business'], 'featured' => true,
+        'slug' => 'e-gp-tender-dropping', 'legacy_id' => 99, 'type' => 'course', 'categories' => ['courses', 'business'], 'featured' => true,
         'name' => ['bn' => 'E-GP টেন্ডার ড্রপিং ফুল কোর্স', 'en' => 'E-GP Tender Dropping full course'],
         'price' => 550, 'sale' => 250, 'image' => 'egp',
         'intro' => $intro('E-GP টেন্ডার শিখুন একদম শুরু থেকে', 'LTM, OTM থেকে Tenderer Database, ই-জিপি টেন্ডারের গুরুত্বপূর্ণ বিষয়গুলো একটি সাজানো ভিডিও কোর্সে।', [
@@ -254,7 +254,7 @@ $products = [
         ],
     ],
     [
-        'slug' => 'visa-processing-course-bangla', 'legacy_id' => 821, 'type' => 'download', 'categories' => ['courses'],
+        'slug' => 'visa-processing-course-bangla', 'legacy_id' => 821, 'type' => 'course', 'categories' => ['courses'],
         'name' => ['bn' => 'ভিসা ও পাসপোর্ট প্রসেসিং মাস্টার কোর্স', 'en' => 'Visa and passport processing course'],
         'price' => 395, 'sale' => 195, 'image' => 'visa',
         'intro' => $intro('দালাল ছাড়াই নিজের ভিসা নিজে করুন', 'Live Session-এর রেকর্ড করা পূর্ণাঙ্গ কোর্স। শূন্য থেকে ধাপে ধাপে, সহজ বাংলায়।', [
@@ -274,7 +274,7 @@ $products = [
                 ['cap', 'স্টুডেন্ট ভিসা আবেদন', 'শুরু থেকে শেষ পর্যন্ত।'],
                 ['brief', 'ওয়ার্ক পারমিট ভিসা ফাইল', 'ফাইল প্রস্তুতের নিয়ম।'],
             ]),
-            $list('ভিসা ক্লাসের তালিকা', ['Canada', 'Australia', 'America', 'Europe', 'India', 'Finland', 'France', 'Japan ও Middle East', 'Luxembourg', 'Malaysia', 'Malta', 'Netherlands, Poland, Sweden', 'New Zealand', 'Singapore', 'Switzerland', 'Thailand', 'UK', 'Discussion Class']),
+            $list('ভিসা ক্লাসের তালিকা', ['Canada', 'Australia', 'America', 'Europe', 'India', 'Finland', 'France', 'Japan ও Middle East', 'Luxembourg', 'Malaysia', 'Malta', 'Netherlands, Poland, Sweden', 'New Zealand', 'Singapore', 'Switzerland', 'Thailand', 'UK', 'Discussion Class'], '', 'chips'),
             $list('সাথে আরও পাচ্ছেন', ['CV Resume 100+ রেডি টেমপ্লেট', 'Air Ticket Buying Guide', 'Europe Job Cover Letter গাইড', 'বোনাস ক্লাস: Italy Visa, Passport Processing ও Umrah Visa']),
             $faq([
                 'ক্লাসগুলো কি এখন লাইভ হবে?' => 'না। এগুলো Live Session-এর রেকর্ড করা ক্লাস, তাই নিজের সুবিধামতো সময়ে দেখতে পারবেন।',
@@ -284,7 +284,7 @@ $products = [
         ],
     ],
     [
-        'slug' => 'mayajaal-youtube-course', 'legacy_id' => 833, 'type' => 'download', 'categories' => ['video-content', 'courses'],
+        'slug' => 'mayajaal-youtube-course', 'legacy_id' => 833, 'type' => 'course', 'categories' => ['video-content', 'courses'],
         'name' => ['bn' => 'মায়াজাল নতুন আপডেট মনিটাইজেশন কোর্স', 'en' => 'Mayajaal YouTube monetization course'],
         'price' => 299, 'sale' => 190, 'image' => 'mayajaal',
         'intro' => $intro('নিজের ইউটিউব চ্যানেল গড়ুন', 'পছন্দের বিষয়ে ভিডিও বানিয়ে চ্যানেল চালানো, ভিডিও মার্কেটিং আর মনিটাইজেশন শিখুন।', [
@@ -305,7 +305,7 @@ $products = [
         ],
     ],
     [
-        'slug' => 'ai-video-making-master-class', 'legacy_id' => 3128, 'type' => 'download', 'categories' => ['video-content', 'courses'],
+        'slug' => 'ai-video-making-master-class', 'legacy_id' => 3128, 'type' => 'course', 'categories' => ['video-content', 'courses'],
         'name' => ['bn' => 'AI Video Making Master Class', 'en' => 'AI Video Making Master Class'],
         'price' => 350, 'sale' => 150, 'image' => 'ai-video', 'preview' => 'https://drive.google.com/file/d/1rO4NWU7bf_miijeaYyh9gKAF7KKD-XFi/view?usp=sharing',
         'intro' => $intro('AI দিয়ে ভিডিও বানানো শিখুন', 'ফেসবুক ও ইউটিউবের জন্য AI ভিডিও তৈরি, আপলোড আর পেজ সেটআপের কোর্স। সাথে Capcut Pro।', [

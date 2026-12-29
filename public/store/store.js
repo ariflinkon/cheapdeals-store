@@ -73,25 +73,42 @@
     if (!e.target.closest('.hsr')) $$('.sug').forEach(s => s.hidden = true);
   });
 
-  /* ── Mobile drawer ─────────────────────────────────────────────────── */
-  const mob = $('#mob'), scrim = $('[data-scrim]');
+  /* ── Phone menu: full-screen sheet, category tabs on the left ───────── */
+  const mob = $('#mob');
   const setDrawer = open => {
-    if (!mob) return;
+    if (!mob || open === mob.classList.contains('open')) return;
     if (open) {
-      mob.hidden = false; scrim.hidden = false;
+      mob.hidden = false;
       requestAnimationFrame(() => mob.classList.add('open'));
-      document.body.style.overflow = 'hidden';
-      mob.querySelector('input, a, button')?.focus({preventScroll: true});
+      $('[data-mob-close]', mob).focus({preventScroll: true});
     } else {
-      mob.classList.remove('open'); scrim.hidden = true;
-      document.body.style.overflow = '';
+      mob.classList.remove('open');
       setTimeout(() => { if (!mob.classList.contains('open')) mob.hidden = true; }, 260);
+      $('[data-mob]')?.focus({preventScroll: true});
     }
+    document.body.style.overflow = open ? 'hidden' : '';
     $$('[data-mob]').forEach(b => b.setAttribute('aria-expanded', String(open)));
   };
   $$('[data-mob]').forEach(b => b.addEventListener('click', () => setDrawer(true)));
   $$('[data-mob-close]').forEach(b => b.addEventListener('click', () => setDrawer(false)));
-  scrim?.addEventListener('click', () => setDrawer(false));
+  const mtabs = $$('[data-mtab]');
+  const showTab = tab => mtabs.forEach(t => {
+    const on = t === tab, panel = document.getElementById(t.getAttribute('aria-controls'));
+    t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+    panel.hidden = !on;
+    if (on) panel.parentElement.scrollTop = 0;
+  });
+  mtabs.forEach((t, i) => {
+    t.addEventListener('click', () => showTab(t));
+    t.addEventListener('keydown', e => {
+      const step = {ArrowDown: 1, ArrowUp: -1}[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const next = mtabs[(i + step + mtabs.length) % mtabs.length];
+      showTab(next); next.focus();
+    });
+  });
+  if (mtabs.length) showTab(mtabs[0]);
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeMega(); closeDropdowns(); setDrawer(false); $$('.sug').forEach(s => s.hidden = true); }
@@ -225,7 +242,7 @@
   });
 
   /* ── Product page: the buy bar shows after the first button is gone and steps aside at the order form ── */
-  const bar = $('[data-mcta]'), first = $('.offa, .offb'), orderForm = $('#order');
+  const bar = $('[data-mcta]'), first = $('.offa'), orderForm = $('#order');
   if (bar && first && orderForm && 'IntersectionObserver' in window) {
     const seen = new Set();
     const watch = new IntersectionObserver(list => {
@@ -269,6 +286,9 @@
 
   /* ── Submit buttons: one click only ─────────────────────────────────── */
   $$('form[data-once]').forEach(f => f.addEventListener('submit', () => setTimeout(() => $$('button[type=submit]', f).forEach(b => b.disabled = true), 0)));
+
+  window.addEventListener('pageshow', e => { if (e.persisted) $$('form[data-once] button[type=submit]').forEach(b => b.disabled = false); });
+  $('.ic-co [aria-invalid=true]')?.focus({preventScroll: true});
 
   /* ── Filter forms: a changed select applies at once ─────────────────── */
   $$('form[data-autosubmit]').forEach(f => f.addEventListener('change', e => { if (e.target.matches('select')) f.requestSubmit ? f.requestSubmit() : f.submit(); }));

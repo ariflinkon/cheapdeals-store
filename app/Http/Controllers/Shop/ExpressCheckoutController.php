@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Checkout\Cart;
 use App\Services\Checkout\CheckoutService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -25,6 +26,9 @@ class ExpressCheckoutController extends Controller
             $ordered = true;
 
             return $response;
+        } catch (ValidationException $e) {
+            // Back to the form itself: the messages are there, far below the top of the sales page.
+            throw $e->redirectTo(url()->previous().'#order');
         } finally {
             $cart->restore($saved, $ordered ? $product->id : null);
         }

@@ -200,6 +200,7 @@ return [
             'pending_expiry_hours' => 24,       // unpaid orders are cancelled after this many hours
             'require_phone' => true,
             'terms_page_url' => null,
+            'recent_orders' => true,            // latest orders (masked) on the product and checkout pages
         ],
 
         // Delivery is by e-mail only (SMS/WhatsApp are for marketing).
