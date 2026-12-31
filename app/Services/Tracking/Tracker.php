@@ -25,6 +25,14 @@ class Tracker
 {
     public const SESSION_KEY = 'tracking.queue';
 
+    /** Crawlers and scripts that announce themselves: they get the page, but no server event. */
+    protected const BOTS = '~facebookexternalhit|meta-external|googlebot|adsbot|bingbot|ahrefsbot|semrushbot|yandexbot|applebot|petalbot|dotbot|mj12bot|amazonbot|twitterbot|telegrambot|linkedinbot|slackbot|discordbot|duckduckbot|crawler|spider|headlesschrome|okhttp|python-requests|go-http-client|^curl/|^wget/|^whatsapp/~i';
+
+    public static function isBot(?string $userAgent): bool
+    {
+        return (bool) preg_match(self::BOTS, (string) $userAgent);
+    }
+
     /** @return array<string, Platform> */
     public function platforms(): array
     {
@@ -85,6 +93,9 @@ class Tracker
     {
         if (! ($identity['consent'] ?? true)) {
             return; // visitor declined tracking cookies
+        }
+        if (self::isBot($identity['user_agent'] ?? null)) {
+            return;
         }
         foreach ($this->platforms() as $platform) {
             if ($platform->serverReady() && $platform->sendsFromServer($event)) {

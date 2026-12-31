@@ -11,6 +11,9 @@
     $ga4 = $t('ga4_enabled') ? $t('ga4_measurement_id') : null;
     $gads = $t('gads_id');
     $user = auth('web')->user();
+    $match = $user
+        ? array_filter(['em' => $user->email, 'ph' => preg_replace('/\D+/', '', (string) $user->phone) ?: null, 'external_id' => (string) $user->id])
+        : (array) session('tracking.customer', []);
     $page = app(\App\Services\Tracking\PageScripts::class);
     $js = fn ($v) => json_encode($v, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES);
 @endphp
@@ -36,7 +39,7 @@ gtag('js', new Date());
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 @unless ($granted) fbq('consent','revoke'); @endunless
-fbq('init', {!! $js((string) $pixel) !!}{!! $user ? ','.$js(array_filter(['em' => $user->email, 'ph' => preg_replace('/\D+/', '', (string) $user->phone) ?: null, 'external_id' => (string) $user->id])) : '' !!});
+fbq('init', {!! $js((string) $pixel) !!}{!! $match ? ','.$js($match) : '' !!});
 fbq('track','PageView');
 @if ($extraFb = $page->fbPixel()) fbq('init', {!! $js($extraFb) !!}); fbq('trackSingle', {!! $js($extraFb) !!}, 'PageView'); @endif
 </script>

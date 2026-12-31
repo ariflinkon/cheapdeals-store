@@ -100,7 +100,23 @@ class CheckoutController extends Controller
 
         $order = $checkout->placeOrder($data, $user, $request);
         $cart->clear();
+
+        // Manual advanced matching: the pixel hashes these in the browser on the following pages.
+        $digits = (string) Identity::phoneDigits($order->customer_phone);
+        $names = preg_split('/\s+/u', trim((string) $order->customer_name), -1, PREG_SPLIT_NO_EMPTY);
+        $request->session()->put('tracking.customer', array_filter([
+            'em' => $order->customer_email,
+            'ph' => str_starts_with($digits, '01') ? '88'.$digits : $digits,
+            'fn' => $names[0] ?? null,
+            'ln' => count($names) > 1 ? end($names) : null,
+        ]));
+
         if ($order->wasRecentlyCreated && (float) $order->total > 0) {
+            // The form on the product page never opens /checkout, so its checkout starts here.
+            if ($request->routeIs('checkout.express')) {
+                app(Tracker::class)->track('InitiateCheckout', Tracker::orderData($order), null,
+                    Identity::fromOrder($order), $order);
+            }
             app(Tracker::class)->track('AddPaymentInfo', Tracker::orderData($order), 'add-payment-info-'.$order->number,
                 Identity::fromOrder($order), $order);
         }
