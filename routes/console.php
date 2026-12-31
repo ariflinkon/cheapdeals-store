@@ -26,7 +26,7 @@ Schedule::command('model:prune')->daily();
 
 // Payments: re-check open payments (customer closed the tab before returning), cancel stale unpaid orders.
 Schedule::command('payments:reconcile')->everyFiveMinutes()->withoutOverlapping(10);
-Schedule::command('orders:expire-pending')->hourly()->withoutOverlapping(30);
+Schedule::command('orders:expire-pending')->everyFiveMinutes()->withoutOverlapping(30);
 
 // Marketing: scheduled campaigns + automations (abandoned cart, unpaid order, follow-up, expiring access, win-back).
 // Every minute so short delays (1–5 minutes) are on time; 0-minute order_paid automations run at once (RunInstantOrderAutomations).

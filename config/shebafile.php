@@ -197,10 +197,13 @@ return [
 
         'checkout' => [
             'auto_complete_digital' => true,    // paid orders of digital products go straight to Completed
-            'pending_expiry_hours' => 24,       // unpaid orders are cancelled after this many hours
+            'auto_cancel_pending' => true,      // cancel unpaid orders by themselves (Settings → Features)
+            'pending_expiry_minutes' => 60,     // ... after this many minutes
             'require_phone' => true,
             'terms_page_url' => null,
             'recent_orders' => true,            // latest orders (masked) on the product and checkout pages
+            'recent_hide_unpaid' => true,       // unpaid orders leave that list after recent_unpaid_minutes (Settings → Features)
+            'recent_unpaid_minutes' => 10,
         ],
 
         // Delivery is by e-mail only (SMS/WhatsApp are for marketing).

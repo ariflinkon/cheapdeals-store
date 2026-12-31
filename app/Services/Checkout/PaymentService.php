@@ -140,8 +140,8 @@ class PaymentService
             return;
         }
 
-        // Paid late for an order that had failed meanwhile: its gift card amount was given back, take it again.
-        if ($order->status === 'failed' && ! app(GiftCardService::class)->reclaim($order)) {
+        // Paid late for an order that had failed or been cancelled meanwhile: its gift card amount was given back, take it again.
+        if (in_array($order->status, ['failed', 'cancelled'], true) && ! app(GiftCardService::class)->reclaim($order)) {
             $order->forceFill(['status' => 'on_hold'])->save();
             $order->addNote(__('checkout.note_gift_card_reclaim_failed'), system: true);
 

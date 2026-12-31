@@ -101,6 +101,11 @@ class CheckoutTest extends TestCase
         $this->assertSame(2, substr_count($page->getContent(), 'hidden data-more')); // three show, two wait behind the button
         $this->assertSame('017****8901', RecentOrders::maskPhone('+8801712348901'));
 
+        // Only the newest order says when; the others and every product name are stand-in text.
+        $this->assertSame(1, substr_count($page->getContent(), '<time class="rat"'));
+        $this->assertSame(4, substr_count($page->getContent(), e(__('store.recent.hidden_time'))));
+        $this->assertSame(5, substr_count($page->getContent(), e(__('store.recent.hidden_item'))));
+
         app(Settings::class)->set('checkout.recent_orders', false);
         $this->get(route('checkout'))->assertOk()->assertDontSee('data-recent', false);
     }
@@ -310,6 +315,54 @@ class CheckoutTest extends TestCase
         $this->artisan('orders:expire-pending')->assertSuccessful();
 
         $this->assertSame('cancelled', Order::first()->status);
+    }
+
+    public function test_unpaid_orders_are_cancelled_after_the_minutes_set_and_only_when_switched_on(): void
+    {
+        $this->fakeEps('Pending');
+        $this->checkout();
+        $age = function (int $minutes): void {
+            Order::query()->update(['created_at' => now()->subMinutes($minutes)]);
+            Payment::query()->update(['created_at' => now()->subMinutes($minutes)]);
+        };
+
+        $age(50);
+        $this->artisan('orders:expire-pending')->assertSuccessful();
+        $this->assertSame('pending', Order::first()->status);
+
+        $age(70);
+        app(Settings::class)->set('checkout.auto_cancel_pending', false);
+        $this->artisan('orders:expire-pending')->assertSuccessful();
+        $this->assertSame('pending', Order::first()->status);
+
+        app(Settings::class)->set('checkout.auto_cancel_pending', true);
+        $this->artisan('orders:expire-pending')->assertSuccessful();
+        $this->assertSame('cancelled', Order::first()->status);
+    }
+
+    public function test_an_old_order_the_gateway_reports_paid_is_completed_not_cancelled(): void
+    {
+        $this->fakeEps();
+        $this->checkout();
+        Order::query()->update(['created_at' => now()->subMinutes(70)]);
+        Payment::query()->update(['created_at' => now()->subMinutes(70)]);
+
+        $this->artisan('orders:expire-pending')->assertSuccessful();
+
+        $this->assertSame('completed', Order::first()->status);
+    }
+
+    public function test_unpaid_orders_leave_the_recent_list_after_ten_minutes(): void
+    {
+        foreach (['Fresh' => ['pending', 5], 'Stale' => ['pending', 11], 'Paid' => ['completed', 600], 'Gone' => ['cancelled', 5]] as $name => [$status, $minutes]) {
+            Order::create(['status' => $status, 'currency' => 'BDT', 'subtotal' => 500, 'total' => 500, 'customer_name' => $name])
+                ->forceFill(['created_at' => now()->subMinutes($minutes)])->saveQuietly();
+        }
+
+        $this->assertEqualsCanonicalizing(['Fresh', 'Paid'], array_column(RecentOrders::latest(), 'name'));
+
+        app(Settings::class)->set('checkout.recent_hide_unpaid', false);
+        $this->assertEqualsCanonicalizing(['Fresh', 'Stale', 'Paid'], array_column(RecentOrders::latest(), 'name'));
     }
 
     public function test_order_records_the_campaign_the_customer_came_from(): void

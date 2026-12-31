@@ -249,7 +249,7 @@ class ProductResource extends Resource
                                 ->options(['' => __('Default (store setting)'), '1' => __('Show'), '0' => __('Hide')])
                                 ->formatStateUsing(fn ($state) => $state === null ? '' : ($state ? '1' : '0'))
                                 ->dehydrateStateUsing(fn ($state) => $state === '' || $state === null ? null : (bool) (int) $state)
-                                ->helperText(__('"Sold N times" for this product. Default follows Settings → Fonts & appearance.')),
+                                ->helperText(__('"Sold N times" for this product. Default follows Settings → Features.')),
                         ]),
                         FileUpload::make('sample_file')->label(__('Free sample (PDF or image)'))
                             ->helperText(__('A preview anyone can download from the product page, e.g. the first pages of an e-book.'))

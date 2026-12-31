@@ -1,4 +1,4 @@
-{{-- Checkout and product page social proof: latest orders, phone and e-mail masked (App\Support\RecentOrders). Three show; "More" opens the rest, up to five. --}}
+{{-- Checkout and product page social proof: latest orders, phone and e-mail masked, the product and all but the first time blurred with stand-in text (App\Support\RecentOrders). Three show; "More" opens the rest, up to five. --}}
 @if ($orders)
     <section class="recent" aria-labelledby="recent-h">
         <div class="recent-h">
@@ -11,9 +11,13 @@
                     <span class="rav" aria-hidden="true">{{ mb_strtoupper(mb_substr($o['name'], 0, 1)) }}</span>
                     <span class="rwho"><b>{{ $o['name'] }}</b>
                         <small>@if ($o['phone']){{ bn_digits($o['phone']) }}@endif @if ($o['phone'] && $o['email'])·@endif {{ $o['email'] }}</small></span>
-                    <span class="ritem">{{ $o['item'] ? Str::limit($o['item'], 48) : '' }}</span>
+                    <span class="ritem"><span class="rblur" aria-hidden="true">{{ __('store.recent.hidden_item') }}</span></span>
                     <span @class(['rst', 'ok' => $o['status'] === 'completed'])>{{ __('store.recent.'.$o['status']) }}</span>
-                    <time class="rat" datetime="{{ $o['at'] }}">{{ bn_digits(\Illuminate\Support\Carbon::parse($o['at'])->locale(app()->getLocale())->diffForHumans()) }}</time>
+                    @if ($i === 0)
+                        <time class="rat" datetime="{{ $o['at'] }}">{{ bn_digits(\Illuminate\Support\Carbon::parse($o['at'])->locale(app()->getLocale())->diffForHumans()) }}</time>
+                    @else
+                        <span class="rat"><span class="rblur" aria-hidden="true">{{ __('store.recent.hidden_time') }}</span></span>
+                    @endif
                 </li>
             @endforeach
         </ul>

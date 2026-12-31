@@ -1369,6 +1369,7 @@ html[style*="--barh"] .sptoast,html[style*="--barh"] .pop-slide{bottom:calc(16px
 .rst{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:9px;color:light-dark(#8A5600,#F5C463);background:color-mix(in srgb,#F2A20C 16%,var(--card));white-space:nowrap}
 .rst.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
 .rat{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
+.rblur{display:inline-block;filter:blur(5px);opacity:.75;user-select:none;-webkit-user-select:none;pointer-events:none}
 .recent-more{margin-top:12px}.recent-more[aria-expanded=true] .ic{transform:rotate(180deg)}
 @media(max-width:760px){.recent{padding:14px}.recent-l li{grid-template-columns:36px minmax(0,1fr) auto;row-gap:4px}.ritem{grid-column:2/-1;grid-row:2}.rat{grid-column:2/-1;grid-row:3;text-align:left}}
 /* Narrow columns (product page main column): item moves under the name */

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\Settings\AppearanceSettings;
+use App\Filament\Pages\Settings\FeatureSettings;
 use App\Models\Menu;
 use App\Models\Product;
 use App\Support\Settings;
@@ -42,6 +43,26 @@ class AppearanceTest extends TestCase
             ->assertSee('<link rel="stylesheet" href="/uploads/fonts/inter/font.css">', false)
             ->assertSee('--f:"Inter","Anek Bangla"', false)->assertSee('--fs:17px', false)->assertSee('--hw:800', false)
             ->assertDontSee('plus-jakarta-sans-latin.woff2', false);
+    }
+
+    public function test_features_screen_holds_the_purchase_count_and_unpaid_order_switches(): void
+    {
+        $admin = $this->makeUser('admin');
+        $admin->toggleEmailAuthentication(true);
+        $this->actingAs($admin, 'admin');
+        Filament::setCurrentPanel('admin');
+
+        $this->get('/admin/settings/features')->assertOk();
+        Livewire::test(FeatureSettings::class)
+            ->assertFormSet(['show_sales_count' => true, 'auto_cancel_pending' => true, 'pending_expiry_minutes' => 60, 'recent_hide_unpaid' => true, 'recent_unpaid_minutes' => 10])
+            ->fillForm(['show_sales_count' => false, 'pending_expiry_minutes' => 30, 'recent_hide_unpaid' => false])
+            ->call('save')->assertHasNoFormErrors()
+            ->assertFormSet(['show_sales_count' => false, 'recent_hide_unpaid' => false]);
+
+        $this->assertFalse(setting('store.show_sales_count'));
+        $this->assertSame(30, (int) setting('checkout.pending_expiry_minutes'));
+        $this->assertFalse(setting('checkout.recent_hide_unpaid'));
+        $this->assertArrayNotHasKey('show_sales_count', app(Settings::class)->rawGroup('features'));
     }
 
     public function test_plain_sub_links_open_as_a_mega_panel_not_a_hover_dropdown(): void

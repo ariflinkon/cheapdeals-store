@@ -50,7 +50,6 @@ class CheckoutSettings extends SettingsPage
                 Toggle::make('require_phone')->label(__('Mobile number required at checkout'))->columnSpanFull(),
                 Toggle::make('recent_orders')->label(__('Show recent orders on the product and checkout pages'))
                     ->helperText(__('Three orders show; the button opens up to five. Phone and e-mail stay masked.'))->columnSpanFull(),
-                TextInput::make('pending_expiry_hours')->label(__('Cancel unpaid orders after (hours)'))->numeric()->minValue(1)->maxValue(720),
                 TextInput::make('terms_page_url')->label(__('Terms page URL (adds an "I agree" checkbox)'))->url(),
             ]),
             Section::make(__('Checkout design'))

@@ -35,7 +35,7 @@ return [
     'view_category' => 'All products in this category',
     'popular_in' => 'Popular: :name',
     'software_note' => 'Download link by e-mail right after payment',
-    'recent' => ['title' => 'Recent orders', 'note' => 'Phone and e-mail are partly hidden for privacy', 'pending' => 'Pending', 'completed' => 'Completed', 'more' => 'Show more', 'less' => 'Show less'],
+    'recent' => ['title' => 'Recent orders', 'note' => 'Phone and e-mail are partly hidden for privacy', 'pending' => 'Pending', 'completed' => 'Completed', 'more' => 'Show more', 'less' => 'Show less', 'hidden_item' => 'Digital product package', 'hidden_time' => 'some time ago'],
     'subcategories' => 'Subcategories',
     'deal_label' => 'Today\'s best deal',
     'see_deal' => 'See the deal',

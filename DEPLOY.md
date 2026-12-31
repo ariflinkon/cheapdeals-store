@@ -124,7 +124,8 @@ php artisan cheapdeals:products
 | Settings → Login | Google ও Facebook অ্যাপের Client ID/Secret; পেজে দেখানো রিডাইরেক্ট URI ওই অ্যাপে বসান |
 | Settings → E-mail | SMTP (না দিলে `.env` ব্যবহার হবে), "Send test e-mail" দিয়ে যাচাই |
 | Settings → Payments | "Customers pay with" = PayStation। PayStation-এর Merchant ID ও Password দিন, Sandbox মোডে "Test PayStation connection" ও একটা টেস্ট অর্ডার, তারপর Live। পেজে দেখানো IPN URL-টা PayStation-কে পাঠান। EPS ব্যবহার করলে: EPS-এর Merchant ID, Store ID, User name, Password, Hash key। প্রথমে Sandbox মোডে "Test EPS connection" ও একটা টেস্ট অর্ডার, তারপর Live |
-| Settings → Checkout | পেমেন্ট না হলে কত ঘণ্টা পর অর্ডার বাতিল, মোবাইল নম্বর বাধ্যতামূলক কিনা, শর্তাবলি পেজ |
+| Settings → Features | পেমেন্ট না হলে কত মিনিট পর অর্ডার বাতিল, সাম্প্রতিক অর্ডারে পেন্ডিং কতক্ষণ দেখাবে, purchase count |
+| Settings → Checkout | মোবাইল নম্বর বাধ্যতামূলক কিনা, শর্তাবলি পেজ |
 | Settings → Delivery | ইমেইলের ডাউনলোড লিংক কত দিন কাজ করবে (ডিফল্ট ৩০), প্রতিটি ফাইলের লিংক কত মিনিট (ডিফল্ট ৬০), লাইসেন্স কী-এর শুরুর অক্ষর |
 | Settings → Courses | ভিডিওর উপর শিক্ষার্থীর ইমেইল, সার্টিফিকেট, Bunny Stream (ঐচ্ছিক: Library ID ও Token key) |
 | Settings → Pixels & tracking | Facebook Pixel ID + Conversions API token, GA4 Measurement ID + API secret, Google Ads ID/লেবেল, TikTok Pixel ID + token। "Send a test event" দিয়ে যাচাই করুন, তারপর System → Tracking log দেখুন। Facebook/Google ক্যাটালগে ফিড দিন: `https://cheapdeals.live/feeds/facebook.xml` |
