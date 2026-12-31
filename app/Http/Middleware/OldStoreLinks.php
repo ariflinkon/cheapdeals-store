@@ -15,6 +15,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Links the old WooCommerce shop gave out keep working: download links in order e-mails, thank-you pages, product and
  * account addresses, and the PayStation return address of orders that were being paid while the site was switched over.
+ * The old WordPress login opens the admin panel, and a form address opened as a page (a phone restoring a tab) goes to
+ * the page the form is on, instead of a 404.
  */
 class OldStoreLinks
 {
@@ -35,6 +37,10 @@ class OldStoreLinks
             str_starts_with($path, 'checkout/order-received/') => $this->orderPage($text('key')),
             (bool) preg_match('#^product/([^/]+)$#', $path, $m) => $this->product(rawurldecode($m[1])),
             $path === 'my-account' || str_starts_with($path, 'my-account/') => redirect()->route('account.dashboard'),
+            $path === 'wp-login.php' || $path === 'wp-admin' || str_starts_with($path, 'wp-admin/') => redirect()->to(admin_url()),
+            (bool) preg_match('#^cart/\d+$#', $path) => redirect()->route('cart'),
+            (bool) preg_match('#^checkout/express/(\d+)$#', $path, $m) => redirect()->to(Product::query()->live()->find($m[1])?->url() ?? route('shop')),
+            $path === 'subscribe' => redirect()->route('home'),
             default => null,
         };
     }
