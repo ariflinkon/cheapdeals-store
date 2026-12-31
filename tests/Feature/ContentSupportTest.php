@@ -184,6 +184,10 @@ class ContentSupportTest extends TestCase
 
         // Staff reply (e-mailed) and an internal note (never shown to the customer).
         $this->admin('support');
+        $this->get('/admin/tickets')->assertOk()->assertSee('/admin/tickets/'.$ticket->number, false);
+        $this->get('/admin/tickets/'.$ticket->number)->assertOk()->assertSee($ticket->subject); // from the list
+        $this->get('/admin/tickets/'.$ticket->id)->assertOk(); // from the alert e-mail and the bell
+        $this->get('/admin/tickets/T-1')->assertNotFound();
         Livewire::test(ViewTicket::class, ['record' => $ticket->id])
             ->callAction('reply', ['body' => 'We have sent the link again.', 'status' => 'answered'])->assertHasNoActionErrors()
             ->callAction('note', ['body' => 'EPS showed success at 10:02'])->assertHasNoActionErrors();

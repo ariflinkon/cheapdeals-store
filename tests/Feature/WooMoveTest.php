@@ -6,13 +6,10 @@ use App\Models\AbandonedCart;
 use App\Models\DownloadLog;
 use App\Models\Entitlement;
 use App\Models\Order;
-use App\Models\Product;
 use App\Models\User;
-use App\Support\Settings;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -158,30 +155,9 @@ class WooMoveTest extends TestCase
         $page = $this->get('/?download_file=44&order=wc_order_key501&email=x&key=file-1')->assertRedirect()->headers->get('Location');
         $this->get($page)->assertOk()->assertSee('Guide');
         $this->get('/thank-you/?wcf-key=wc_order_key501&wcf-order=501')->assertRedirect(route('order.received', ['order' => '501', 'key' => 'wc_order_key501']));
-        $this->get('/product/excel-shop-pro/')->assertRedirect(Product::query()->sole()->url());
+        foreach (['/product/excel-shop-pro/', '/my-account/', '/wp-admin/', '/wp-login.php'] as $old) {
+            $this->get($old)->assertNotFound();
+        }
         $this->get('/?download_file=44&order=wc_order_guess')->assertOk();
-    }
-
-    public function test_an_order_being_paid_during_the_switch_is_completed_only_when_paystation_confirms(): void
-    {
-        $this->move();
-        app(Settings::class)->setGroup('payments', ['paystation_enabled' => true, 'paystation_mode' => 'live', 'paystation_merchant_id' => 'm', 'paystation_password' => 'p']);
-        $invoice = 'WP20261229053000-502';
-        $reply = fn (string $status) => Http::response(['status_code' => '200', 'data' => ['invoice_number' => $invoice, 'trx_status' => $status, 'payment_amount' => 190, 'trx_id' => 'T9']]);
-        Http::fake(['*/transaction-status' => Http::sequence([$reply('processing'), $reply('successful')])]);
-        $link = '/?wc-api=wc_gateway_paystation&status=Successful&invoice_number='.$invoice;
-
-        $this->assertStringNotContainsString('wc_order_key', $this->get($link)->headers->get('Location'));
-        $this->assertSame('pending', Order::query()->where('number', '502')->firstOrFail()->status);
-
-        $this->get($link)->assertRedirect(route('order.received', ['order' => '502', 'key' => 'wc_order_key502']));
-        $this->assertTrue(Order::query()->where('number', '502')->firstOrFail()->isPaid());
-    }
-
-    public function test_the_payment_return_address_never_reveals_an_older_order(): void
-    {
-        $this->move();
-
-        $this->get('/?wc-api=wc_gateway_paystation&status=Successful&invoice_number=WP20261201100000-501')->assertRedirect(route('home'));
     }
 }

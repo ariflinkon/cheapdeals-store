@@ -9,6 +9,7 @@ use App\Filament\Support\PlacedInNavigation;
 use App\Models\Ticket;
 use App\Models\User;
 use BackedEnum;
+use Closure;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ViewEntry;
@@ -165,9 +166,13 @@ class TicketResource extends Resource
             ->defaultSort('last_reply_at', 'desc');
     }
 
-    public static function getRecordRouteKeyName(): ?string
+    /** The list links to a ticket by its number (T-123456), alerts and connected tools by its id: both open it. */
+    public static function resolveRecordRouteBinding(int|string $key, ?Closure $modifyQuery = null): ?Model
     {
-        return 'id';
+        $query = static::getRecordRouteBindingEloquentQuery();
+        $query = $modifyQuery ? ($modifyQuery($query) ?? $query) : $query;
+
+        return $query->where(ctype_digit((string) $key) ? 'id' : 'number', $key)->first();
     }
 
     public static function getPages(): array

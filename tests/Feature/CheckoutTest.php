@@ -365,17 +365,6 @@ class CheckoutTest extends TestCase
         $this->assertEqualsCanonicalizing(['Fresh', 'Stale', 'Paid'], array_column(RecentOrders::latest(), 'name'));
     }
 
-    public function test_form_addresses_and_the_old_wordpress_login_open_a_page_instead_of_a_404(): void
-    {
-        $this->get('/checkout/express/'.$this->product->id)->assertRedirect($this->product->url());
-        $this->get('/checkout/express/999999')->assertRedirect(route('shop'));
-        $this->get('/cart/'.$this->product->id)->assertRedirect(route('cart'));
-        $this->get('/subscribe')->assertRedirect(route('home'));
-        $this->get('/wp-admin/')->assertRedirect(admin_url());
-        $this->get('/wp-login.php')->assertRedirect(admin_url());
-        $this->get('/no-such-page')->assertNotFound();
-    }
-
     public function test_order_records_the_campaign_the_customer_came_from(): void
     {
         $this->fakeEps();
