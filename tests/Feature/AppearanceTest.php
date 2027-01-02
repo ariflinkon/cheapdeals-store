@@ -100,7 +100,7 @@ class AppearanceTest extends TestCase
         $this->assertStringContainsString('Grab this deal', $order);
         $this->assertStringContainsString('of-compact', $order);
         // Button: last on computers (7), after summary and fields on phones (6).
-        $this->assertMatchesRegularExpression('/style="--od:7;--om:6">\s*<button/', $order);
+        $this->assertMatchesRegularExpression('/style="--od:7;--om:6">\s*<div class="cpnbox".*?<button class="btn wide xl"/s', $order);
 
         // A product can pick its own layout.
         $product->update(['meta' => ['checkout_layout' => 'classic']]);

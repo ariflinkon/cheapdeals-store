@@ -40,6 +40,12 @@ class CheckoutLayout
         return '/store/img/pay/'.$name.($gateway === 'eps' ? '' : '-methods').'.webp';
     }
 
+    /** Coupon code box on the cart, checkout page and product page order form (Admin → Settings → Checkout). */
+    public static function couponBox(): bool
+    {
+        return (bool) setting('checkout.coupon_box', true);
+    }
+
     /** @return array<string, string> */
     public static function templateOptions(): array
     {

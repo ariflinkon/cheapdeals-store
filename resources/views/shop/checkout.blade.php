@@ -14,7 +14,7 @@
         <div class="co tpl-{{ str_replace('_', '-', $tpl) }}">
             @if ($tpl === 'minimal_single')
                 {{-- Minimal: the order summary folds open above the form --}}
-                <details class="sum sumfold" @if ($errors->has('gift_card')) open @endif>
+                <details class="sum sumfold" @if ($errors->hasAny(['gift_card', 'coupon']) || ($coupon && ! $automaticOffer)) open @endif>
                     <summary><span><x-ico n="cart"/>{{ __('store.flow.summary') }}</span><b class="num" data-sum-total>{{ $total > 0 ? money($total) : __('store.free') }}</b><x-ico n="down"/></summary>
                     @include('shop.partials.checkout-summary')
                 </details>

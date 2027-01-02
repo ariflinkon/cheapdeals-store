@@ -67,8 +67,10 @@ Route::get('/feeds/{channel}.xml', [FeedController::class, 'products'])->whereIn
 | Cart, checkout and payment. One-time purchases only; PayStation or EPS is the payment gateway.
 */
 Route::get('/cart', [CartController::class, 'show'])->name('cart');
-Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->middleware('throttle:10,1')->name('cart.coupon');
+Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->middleware('throttle:10,1,cart-coupon')->name('cart.coupon');
 Route::delete('/cart/coupon', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
+// Product page order form: what the typed code takes off.
+Route::post('/checkout/coupon/{product}', [CartController::class, 'previewCoupon'])->middleware('throttle:30,1,coupon-preview')->name('checkout.coupon');
 Route::post('/cart/gift-card', [CartController::class, 'applyGiftCard'])->middleware('throttle:10,1')->name('cart.gift-card');
 Route::delete('/cart/gift-card', [CartController::class, 'removeGiftCard'])->name('cart.gift-card.remove');
 Route::get('/gift-card/balance', [GiftCardController::class, 'balance'])->middleware('throttle:10,1')->name('gift-card.balance');

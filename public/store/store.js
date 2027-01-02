@@ -259,12 +259,59 @@
     const update = () => {
       let sum = +total.dataset.total; // the price tier picker can change it
       $$('input[data-bump-price]', form).forEach(c => { if (c.checked) sum += +c.dataset.bumpPrice; });
+      sum = Math.max(0, sum - (+total.dataset.discount || 0)); // coupon applied in the order form
       const text = fmt ? fmt.pattern.replace('{n}', Number(sum * fmt.rate).toLocaleString(fmt.locale, {minimumFractionDigits: 0, maximumFractionDigits: fmt.decimals})) : sum;
       $$('[data-total-text]', form).forEach(t => t.textContent = text);
       $$('[data-sum-total]').forEach(t => t.textContent = text);
     };
     $$('input[data-bump-price]', form).forEach(c => c.addEventListener('change', update));
     form.addEventListener('sf:recalc', update);
+  });
+
+  /* ── Coupon code: Enter applies the code instead of sending the order ── */
+  $$('[data-coupon-input]').forEach(i => i.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); i.parentNode.querySelector('button')?.click(); }
+  }));
+  // Product page order form: check the code and take it off the shown total (the server decides again when ordering).
+  $$('[data-coupon]').forEach(box => {
+    const form = box.closest('form'), input = $('[data-coupon-input]', box), btn = $('[data-coupon-apply]', box);
+    const msg = $('[data-coupon-msg]', box), total = $('[data-total]', form);
+    let applied = false, turn = 0;
+    const show = (discount, text, ok) => {
+      applied = ok;
+      total.dataset.discount = discount;
+      form.dispatchEvent(new Event('sf:recalc'));
+      msg.textContent = text;
+      msg.classList.toggle('ok', ok);
+    };
+    const check = async () => {
+      const mine = ++turn;
+      if (!input.value.trim()) { show(0, '', false); return; }
+      const f = new FormData(form), body = new FormData();
+      body.append('_token', csrf() || f.get('_token'));
+      body.append('coupon', input.value.trim());
+      body.append('variant', f.get('variant') || '');
+      f.getAll('bumps[]').forEach(id => body.append('bumps[]', id));
+      btn.disabled = true;
+      try {
+        const res = await fetch(box.dataset.coupon, {method: 'POST', body, headers: {Accept: 'application/json'}});
+        const d = await res.json();
+        if (mine !== turn) return;
+        if (res.ok) show(d.discount, d.message + ' (− ' + d.discount_text + ')', true);
+        else show(0, res.status === 422 ? d.message : msg.dataset.fail, false);
+      } catch (_) {
+        if (mine === turn) show(0, msg.dataset.fail, false);
+      } finally {
+        if (mine === turn) btn.disabled = false;
+      }
+    };
+    btn.addEventListener('click', check);
+    input.addEventListener('input', () => { turn++; btn.disabled = false; if (applied || msg.textContent) show(0, '', false); });
+    // Another tier or extra product changes what the code takes off.
+    const again = () => { if (applied) check(); };
+    $$('input[data-bump-price]', form).forEach(c => c.addEventListener('change', again));
+    $$('[data-tiers]').forEach(t => t.addEventListener('change', () => setTimeout(again, 0)));
+    if (input.value.trim()) check();
   });
 
   /* ── Price tiers (licence / version): swap prices and the chosen tier into every buy form ── */

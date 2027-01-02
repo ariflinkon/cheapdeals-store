@@ -43,6 +43,8 @@ return [
         'paid_with' => 'Paid with gift card',
     ],
     'coupon' => [
+        'question' => 'Have a coupon code?',
+        'try_again' => 'The coupon could not be checked. Please try again.',
         'label' => 'Coupon code',
         'apply' => 'Apply',
         'remove' => 'Remove coupon',

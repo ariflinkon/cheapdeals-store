@@ -6,6 +6,7 @@ use App\Models\Coupon;
 use App\Models\GiftCard;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Support\CheckoutLayout;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Collection;
 
@@ -144,9 +145,10 @@ class Cart
         return $lines->values();
     }
 
+    /** The code the customer applied; ignored while the coupon box is switched off. */
     public function couponCode(): ?string
     {
-        return $this->state()['coupon'];
+        return CheckoutLayout::couponBox() ? $this->state()['coupon'] : null;
     }
 
     public function setCoupon(?Coupon $coupon): void

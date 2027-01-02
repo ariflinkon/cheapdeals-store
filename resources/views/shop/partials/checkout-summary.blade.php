@@ -8,6 +8,24 @@
             <b class="num">{{ $line->total() > 0 ? money($line->total()) : __('store.free') }}</b>
         </div>
     @endforeach
+    {{-- Coupon: the buttons send the checkout form itself, so the details already typed come back filled in --}}
+    @if (\App\Support\CheckoutLayout::couponBox())
+        @if ($coupon && ! ($automaticOffer ?? false))
+            <div class="cpn-on" id="coupon">
+                <span><x-ico n="tag"/> {{ __('checkout.coupon.label') }}: <b>{{ strtoupper($coupon->code) }}</b></span>
+                <button type="submit" form="checkout-form" formaction="{{ route('cart.coupon.remove') }}" formnovalidate name="_method" value="delete">{{ __('checkout.coupon.remove') }}</button>
+            </div>
+        @else
+            <div class="cpnbox" id="coupon">
+                <label class="l" for="coupon-code"><x-ico n="tag"/> {{ __('checkout.coupon.question') }}</label>
+                <div class="cpn">
+                    <input class="f" type="text" id="coupon-code" name="coupon" form="checkout-form" value="{{ old('coupon') }}" placeholder="{{ __('checkout.coupon.label') }}" maxlength="40" autocomplete="off" autocapitalize="characters" data-coupon-input>
+                    <button class="btn sm" type="submit" form="checkout-form" formaction="{{ route('cart.coupon') }}" formnovalidate>{{ __('checkout.coupon.apply') }}</button>
+                </div>
+                @error('coupon')<p class="err small">{{ $message }}</p>@enderror
+            </div>
+        @endif
+    @endif
     @php($giftCard ??= null)
     @if ($giftCard)
         <form method="post" action="{{ route('cart.gift-card.remove') }}" class="cpn-on">@csrf @method('delete')

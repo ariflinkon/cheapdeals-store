@@ -53,8 +53,8 @@
                                 <span><x-ico n="tag"/> {{ __('checkout.coupon.label') }}: <b>{{ strtoupper($coupon->code) }}</b></span>
                                 <button type="submit">{{ __('checkout.coupon.remove') }}</button>
                             </form>
-                        @else
-                            <form method="post" action="{{ route('cart.coupon') }}" class="cpn">@csrf
+                        @elseif (\App\Support\CheckoutLayout::couponBox())
+                            <form method="post" action="{{ route('cart.coupon') }}" class="cpn" id="coupon">@csrf
                                 <input class="f" type="text" name="coupon" value="{{ old('coupon') }}" placeholder="{{ __('checkout.coupon.label') }}" aria-label="{{ __('checkout.coupon.label') }}" autocomplete="off">
                                 <button class="btn sm" type="submit">{{ __('checkout.coupon.apply') }}</button>
                             </form>

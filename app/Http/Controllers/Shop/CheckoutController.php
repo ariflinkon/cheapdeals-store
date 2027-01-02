@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Shop;
 
 use App\Http\Controllers\Controller;
 use App\Models\BlocklistEntry;
+use App\Models\Coupon;
 use App\Models\GiftCard;
 use App\Models\Order;
 use App\Payments\PaymentException;
@@ -19,6 +20,7 @@ use App\Services\Security\Captcha;
 use App\Services\Security\FraudGuard;
 use App\Services\Tracking\Identity;
 use App\Services\Tracking\Tracker;
+use App\Support\CheckoutLayout;
 use App\Support\RecentOrders;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -86,6 +88,7 @@ class CheckoutController extends Controller
             'bumps' => ['nullable', 'array'],
             'bumps.*' => ['integer'],
             'terms' => [setting('checkout.terms_page_url') ? 'accepted' : 'nullable'],
+            'coupon' => ['nullable', 'string', 'max:40'],
             'checkout_token' => ['required', 'string', 'size:40'],
         ] + CheckoutFields::rules(), ['phone.regex' => __('checkout.phone_invalid')]);
         $data['custom_fields'] = CheckoutFields::answers((array) ($data['fields'] ?? []));
@@ -96,6 +99,15 @@ class CheckoutController extends Controller
         }
         if (! Order::query()->where('checkout_token', $data['checkout_token'])->exists()) {
             app(FraudGuard::class)->check($data['email'], $request->ip());
+        }
+
+        // A code typed in the order form counts even if "Apply" was never pressed.
+        if (CheckoutLayout::couponBox() && filled($data['coupon'] ?? null)) {
+            $coupon = Coupon::findByCode($data['coupon']);
+            if (! $coupon) {
+                throw ValidationException::withMessages(['coupon' => __('checkout.coupon.invalid')]);
+            }
+            $cart->setCoupon($coupon);
         }
 
         $order = $checkout->placeOrder($data, $user, $request);

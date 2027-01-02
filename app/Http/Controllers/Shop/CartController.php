@@ -8,11 +8,14 @@ use App\Models\GiftCard;
 use App\Models\Product;
 use App\Models\ProductDailyStat;
 use App\Services\Checkout\Cart;
+use App\Services\Checkout\CartLine;
 use App\Services\Checkout\CheckoutService;
 use App\Services\Checkout\CouponValidator;
 use App\Services\GiftCards\GiftCardService;
 use App\Services\Tracking\Identity;
 use App\Services\Tracking\Tracker;
+use App\Support\CheckoutLayout;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -76,23 +79,54 @@ class CartController extends Controller
 
     public function applyCoupon(Request $request, Cart $cart, CouponValidator $coupons): RedirectResponse
     {
+        abort_unless(CheckoutLayout::couponBox(), 404);
         $request->validate(['coupon' => ['required', 'string', 'max:40']]);
         $coupon = Coupon::findByCode($request->input('coupon'));
         $check = $coupons->check($coupon, $cart->lines(), auth('web')->user()?->email, auth('web')->id());
 
+        // On the checkout page the whole form comes along, so the details already typed stay filled in.
+        $back = redirect()->to(url()->previous().'#coupon')->withInput();
+
         if ($check['error']) {
-            return back()->withErrors(['coupon' => $check['error']])->withInput();
+            return $back->withErrors(['coupon' => $check['error']]);
         }
         $cart->setCoupon($coupon);
 
-        return back()->with('status', __('checkout.coupon.applied'));
+        return $back->with('status', __('checkout.coupon.applied'));
     }
 
     public function removeCoupon(Cart $cart): RedirectResponse
     {
         $cart->setCoupon(null);
 
-        return back();
+        return redirect()->to(url()->previous().'#coupon')->withInput();
+    }
+
+    /** What a code takes off the order form of a product page (this product, its chosen tier and ticked extras). */
+    public function previewCoupon(Request $request, Cart $cart, CouponValidator $coupons, string $product): JsonResponse
+    {
+        abort_unless(CheckoutLayout::couponBox(), 404);
+        $data = $request->validate([
+            'coupon' => ['required', 'string', 'max:40'],
+            'bumps' => ['nullable', 'array'],
+            'bumps.*' => ['integer'],
+        ]);
+        $found = CheckoutService::findLiveProduct($product);
+        $saved = $cart->only($found, CheckoutService::findVariant($found, $request->input('variant')));
+
+        try {
+            $bumpIds = array_map('intval', $data['bumps'] ?? []);
+            $lines = $cart->lines()->concat($cart->bumps()->filter(fn (CartLine $line) => in_array($line->product->id, $bumpIds, true)));
+        } finally {
+            $cart->restore($saved);
+        }
+        $check = $coupons->check(Coupon::findByCode($data['coupon']), $lines, auth('web')->user()?->email, auth('web')->id());
+
+        return response()->json([
+            'discount' => $check['discount'],
+            'discount_text' => money($check['discount']),
+            'message' => $check['error'] ?? __('checkout.coupon.applied'),
+        ], $check['error'] ? 422 : 200);
     }
 
     public function applyGiftCard(Request $request, Cart $cart, GiftCardService $giftCards): RedirectResponse

@@ -324,6 +324,16 @@
                                         @break
                                     @case('button')
                                         <div class="ofb" style="{{ $blk($b) }}">
+                                            @if (\App\Support\CheckoutLayout::couponBox() && ! $isFree)
+                                                <div class="cpnbox" data-coupon="{{ route('checkout.coupon', $p->id) }}">
+                                                    <label class="l" for="co-coupon"><x-ico n="tag"/> {{ __('checkout.coupon.question') }}</label>
+                                                    <div class="cpn">
+                                                        <input class="f" type="text" id="co-coupon" name="coupon" value="{{ old('coupon') }}" placeholder="{{ __('checkout.coupon.label') }}" maxlength="40" autocomplete="off" autocapitalize="characters" data-coupon-input>
+                                                        <button class="btn sm" type="button" data-coupon-apply>{{ __('checkout.coupon.apply') }}</button>
+                                                    </div>
+                                                    <p class="cpnmsg" role="status" data-coupon-msg data-fail="{{ __('checkout.coupon.try_again') }}"></p>
+                                                </div>
+                                            @endif
                                             <button class="btn wide xl" type="submit">
                                                 @if ($isFree && $bumps->isEmpty() && $together->isEmpty())
                                                     {{ __('store.product.get_free') }}

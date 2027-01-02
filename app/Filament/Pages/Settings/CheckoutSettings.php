@@ -39,13 +39,15 @@ class CheckoutSettings extends SettingsPage
 
     protected function mutateBeforeFill(array $values): array
     {
-        return $values + ['template' => 'modern_split', 'show_payment_banner_text' => true, 'recent_orders' => true];
+        return $values + ['template' => 'modern_split', 'show_payment_banner_text' => true, 'recent_orders' => true, 'coupon_box' => true];
     }
 
     protected function fields(): array
     {
         return [
             Section::make()->columns(2)->schema([
+                Toggle::make('coupon_box')->label(__('Show the coupon code box'))->default(true)
+                    ->helperText(__('On: customers can type a coupon code in the product page order form, the cart and the checkout page. Off: the box is hidden and codes are not accepted. Automatic offers work either way.'))->columnSpanFull(),
                 Toggle::make('auto_complete_digital')->label(__('Mark paid orders Completed right away (digital delivery)'))->columnSpanFull(),
                 Toggle::make('require_phone')->label(__('Mobile number required at checkout'))->columnSpanFull(),
                 Toggle::make('recent_orders')->label(__('Show recent orders on the product and checkout pages'))

@@ -281,6 +281,59 @@ class CheckoutTest extends TestCase
         $this->post(route('cart.coupon'), ['coupon' => 'OLD'])->assertSessionHasErrors('coupon');
     }
 
+    public function test_coupon_typed_in_the_product_page_form_is_taken_off_the_order(): void
+    {
+        $this->fakeEps();
+        Coupon::create(['code' => 'save10', 'type' => 'percent', 'amount' => 10]);
+
+        $this->get($this->product->url())->assertOk()->assertSee('data-coupon=', false);
+        $this->postJson(route('checkout.coupon', $this->product->id), ['coupon' => 'SAVE10'])->assertOk()->assertJson(['discount' => 50]);
+        $this->postJson(route('checkout.coupon', $this->product->id), ['coupon' => 'NOPE'])->assertStatus(422)
+            ->assertJson(['message' => __('checkout.coupon.invalid')]);
+
+        $order = ['name' => 'Karim', 'email' => 'karim@example.com', 'phone' => '01712345678', 'checkout_token' => str_repeat('c', 40)];
+        $this->post(route('checkout.express', $this->product->id), $order + ['coupon' => 'NOPE'])->assertSessionHasErrors('coupon');
+        $this->assertSame(0, Order::count());
+
+        // Trying codes never uses up the limit on placing orders.
+        foreach (range(1, 12) as $try) {
+            $this->postJson(route('checkout.coupon', $this->product->id), ['coupon' => 'NOPE'])->assertStatus(422);
+        }
+        $this->post(route('checkout.express', $this->product->id), $order + ['coupon' => 'SAVE10'])->assertSessionHasNoErrors();
+        $this->assertSame('450.00', Order::firstOrFail()->total);
+    }
+
+    public function test_coupon_on_the_checkout_page_keeps_the_details_already_typed(): void
+    {
+        Coupon::create(['code' => 'save10', 'type' => 'percent', 'amount' => 10]);
+        $this->post(route('cart.add', $this->product->id));
+
+        $this->from(route('checkout'))->post(route('cart.coupon'), ['coupon' => 'SAVE10', 'name' => 'Karim Typed'])
+            ->assertRedirect(route('checkout').'#coupon');
+        $this->get(route('checkout'))->assertOk()->assertSee('SAVE10')->assertSee('Karim Typed');
+
+        $this->from(route('checkout'))->delete(route('cart.coupon.remove'), ['name' => 'Karim Typed']);
+        $this->get(route('checkout'))->assertOk()->assertDontSee('SAVE10')->assertSee('Karim Typed')->assertSee('id="coupon-code"', false);
+    }
+
+    public function test_switching_the_coupon_box_off_hides_it_and_refuses_codes(): void
+    {
+        $this->fakeEps();
+        Coupon::create(['code' => 'save10', 'type' => 'percent', 'amount' => 10]);
+        $this->post(route('cart.add', $this->product->id));
+        $this->post(route('cart.coupon'), ['coupon' => 'SAVE10']); // applied before the switch
+        app(Settings::class)->set('checkout.coupon_box', false);
+
+        $this->get($this->product->url())->assertOk()->assertDontSee('name="coupon"', false);
+        $this->get(route('cart'))->assertOk()->assertDontSee('name="coupon"', false);
+        $this->get(route('checkout'))->assertOk()->assertDontSee('name="coupon"', false)->assertDontSee('SAVE10');
+        $this->post(route('cart.coupon'), ['coupon' => 'SAVE10'])->assertNotFound();
+        $this->postJson(route('checkout.coupon', $this->product->id), ['coupon' => 'SAVE10'])->assertNotFound();
+
+        $this->checkout(['coupon' => 'SAVE10']);
+        $this->assertSame('0.00', Order::firstOrFail()->discount_total);
+    }
+
     public function test_free_products_complete_without_a_gateway(): void
     {
         Event::fake([OrderPaid::class]);
