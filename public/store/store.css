@@ -1960,3 +1960,4 @@ details.q .prose{padding:0 0 18px;display:block}details.q .prose p,details.q p{c
 .co .sum:not(.sumfold) .cpn-on{border-color:#7FE3B4;color:#7FE3B4}.co .sum:not(.sumfold) .cpn-on button{color:#C6D6EE}
 .co .sum:not(.sumfold) .err{color:#FFB4A8}
 .sum .cpn .f{color:var(--ink);min-width:0}.sum .cpn .btn{flex:0 0 auto}
+:is(.ic-co,.sumfold) .cpn .btn{background:var(--hero);color:#fff}:is(.ic-co,.sumfold) .cpn .btn:is(:hover,:focus-visible){background:var(--org);color:var(--hero)}
