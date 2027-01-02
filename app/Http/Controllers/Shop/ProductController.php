@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Shop;
 
 use App\Http\Controllers\Content\PageController;
 use App\Http\Controllers\Controller;
+use App\Models\Coupon;
 use App\Models\Product;
 use App\Models\ProductDailyStat;
+use App\Services\Checkout\CartLine;
+use App\Services\Checkout\CouponValidator;
 use App\Services\Reviews\ReviewService;
 use App\Services\Tracking\Identity;
 use App\Services\Tracking\PageScripts;
@@ -46,6 +49,11 @@ class ProductController extends Controller
         $bumps = $product->relatedProducts('order_bump')->tap($simple)->get();
         $together = $product->relatedProducts('frequently_bought')->tap($simple)->whereNotIn('products.id', $bumps->pluck('id'))->limit(4)->get();
 
+        // Automatic offer on this product alone; the order form asks again when the tier or the extras change.
+        $tier = $product->defaultVariant();
+        $line = new CartLine($product, 1, $tier ? $tier->price() : $product->price(), 'product', $tier);
+        $offer = app(CouponValidator::class)->resolve(null, collect([$line]), auth('web')->user()?->email, auth('web')->id());
+
         $gallery = collect($product->gallery ?? [])->filter()->map(fn ($path) => [
             'full' => Thumbnails::url($path, 1200), 'thumb' => Thumbnails::url($path, 240),
         ])->filter(fn ($img) => $img['full'])->values();
@@ -70,6 +78,8 @@ class ProductController extends Controller
             'gallery' => $gallery,
             'bumps' => $bumps,
             'together' => $together,
+            'offerDiscount' => $offer['discount'],
+            'hasOffers' => Coupon::query()->where('auto_apply', true)->where('is_active', true)->exists(),
             'description' => $this->description($product),
             'blocks' => filled($product->blocks) ? app(BlockResolver::class)->resolve($product->blocks, $product) : [],
             'showReviews' => $showReviews,

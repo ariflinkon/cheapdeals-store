@@ -272,46 +272,53 @@
   $$('[data-coupon-input]').forEach(i => i.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); i.parentNode.querySelector('button')?.click(); }
   }));
-  // Product page order form: check the code and take it off the shown total (the server decides again when ordering).
-  $$('[data-coupon]').forEach(box => {
-    const form = box.closest('form'), input = $('[data-coupon-input]', box), btn = $('[data-coupon-apply]', box);
-    const msg = $('[data-coupon-msg]', box), total = $('[data-total]', form);
+  // Product page order form: show what the typed code, or else the automatic offer, takes off (the server decides again when ordering).
+  $$('form[data-offer]').forEach(form => {
+    const box = $('[data-coupon]', form), input = $('[data-coupon-input]', form), btn = $('[data-coupon-apply]', form), msg = $('[data-coupon-msg]', form);
+    const total = $('[data-total]', form), row = $('[data-offer-row]', form), label = $('[data-offer-label]', form), amount = $('[data-offer-amount]', form);
+    if (!total) return;
     let applied = false, turn = 0;
-    const show = (discount, text, ok) => {
-      applied = ok;
+    const show = (discount, discountText, code) => {
       total.dataset.discount = discount;
+      row.hidden = !(discount > 0);
+      label.textContent = code ? label.dataset.codeLabel + ' (' + code.toUpperCase() + ')' : label.dataset.autoLabel;
+      amount.textContent = '− ' + discountText;
       form.dispatchEvent(new Event('sf:recalc'));
-      msg.textContent = text;
-      msg.classList.toggle('ok', ok);
     };
-    const check = async () => {
+    const say = (text, ok = false) => { if (msg) { msg.textContent = text; msg.classList.toggle('ok', ok); } };
+    const check = async code => {
       const mine = ++turn;
-      if (!input.value.trim()) { show(0, '', false); return; }
+      if (!code && !('auto' in form.dataset)) { applied = false; show(0, '', ''); return; }
       const f = new FormData(form), body = new FormData();
       body.append('_token', csrf() || f.get('_token'));
-      body.append('coupon', input.value.trim());
+      body.append('coupon', code);
       body.append('variant', f.get('variant') || '');
       f.getAll('bumps[]').forEach(id => body.append('bumps[]', id));
-      btn.disabled = true;
+      if (code) btn.disabled = true;
       try {
-        const res = await fetch(box.dataset.coupon, {method: 'POST', body, headers: {Accept: 'application/json'}});
+        const res = await fetch(form.dataset.offer, {method: 'POST', body, headers: {Accept: 'application/json'}});
         const d = await res.json();
         if (mine !== turn) return;
-        if (res.ok) show(d.discount, d.message + ' (− ' + d.discount_text + ')', true);
-        else show(0, res.status === 422 ? d.message : msg.dataset.fail, false);
+        applied = !!code && res.ok;
+        if (res.ok) { show(d.discount, d.discount_text, code); if (code) say(d.message + ' (− ' + d.discount_text + ')', true); }
+        else { show(0, '', ''); if (code) say(res.status === 422 ? d.message : msg.dataset.fail); }
       } catch (_) {
-        if (mine === turn) show(0, msg.dataset.fail, false);
+        if (mine === turn) { applied = false; show(0, '', ''); if (code) say(msg.dataset.fail); }
       } finally {
-        if (mine === turn) btn.disabled = false;
+        if (mine === turn && btn) btn.disabled = false;
       }
     };
-    btn.addEventListener('click', check);
-    input.addEventListener('input', () => { turn++; btn.disabled = false; if (applied || msg.textContent) show(0, '', false); });
-    // Another tier or extra product changes what the code takes off.
-    const again = () => { if (applied) check(); };
+    if (box) {
+      btn.addEventListener('click', () => { say(''); check(input.value.trim()); });
+      // Editing the code drops the old result; the automatic offer counts again until a code is applied.
+      input.addEventListener('input', () => { if (applied || msg.textContent) { say(''); check(''); } });
+    }
+    // Another tier or extra product changes what comes off.
+    const again = () => check(applied ? input.value.trim() : '');
     $$('input[data-bump-price]', form).forEach(c => c.addEventListener('change', again));
     $$('[data-tiers]').forEach(t => t.addEventListener('change', () => setTimeout(again, 0)));
-    if (input.value.trim()) check();
+    if (input?.value.trim()) check(input.value.trim());
+    else if ($('input[data-bump-price]:checked', form)) again();
   });
 
   /* ── Price tiers (licence / version): swap prices and the chosen tier into every buy form ── */

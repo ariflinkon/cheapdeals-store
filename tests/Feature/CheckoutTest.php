@@ -286,7 +286,7 @@ class CheckoutTest extends TestCase
         $this->fakeEps();
         Coupon::create(['code' => 'save10', 'type' => 'percent', 'amount' => 10]);
 
-        $this->get($this->product->url())->assertOk()->assertSee('data-coupon=', false);
+        $this->get($this->product->url())->assertOk()->assertSee('name="coupon"', false);
         $this->postJson(route('checkout.coupon', $this->product->id), ['coupon' => 'SAVE10'])->assertOk()->assertJson(['discount' => 50]);
         $this->postJson(route('checkout.coupon', $this->product->id), ['coupon' => 'NOPE'])->assertStatus(422)
             ->assertJson(['message' => __('checkout.coupon.invalid')]);
@@ -301,6 +301,27 @@ class CheckoutTest extends TestCase
         }
         $this->post(route('checkout.express', $this->product->id), $order + ['coupon' => 'SAVE10'])->assertSessionHasNoErrors();
         $this->assertSame('450.00', Order::firstOrFail()->total);
+    }
+
+    public function test_automatic_offer_shows_in_the_product_page_form_as_it_is_charged(): void
+    {
+        $this->fakeEps();
+        $offer = Coupon::create(['code' => 'off70', 'type' => 'fixed', 'amount' => 70, 'auto_apply' => true]);
+        Coupon::create(['code' => 'save10', 'type' => 'percent', 'amount' => 10]);
+        app(Settings::class)->set('checkout.coupon_box', false); // automatic offers do not need the box
+
+        $this->get($this->product->url())->assertOk()->assertSee('data-discount="70"', false)->assertSee(money(430));
+        $this->postJson(route('checkout.coupon', $this->product->id))->assertOk()->assertJson(['discount' => 70]);
+
+        $this->post(route('checkout.express', $this->product->id), ['name' => 'Karim', 'email' => 'karim@example.com',
+            'phone' => '01712345678', 'checkout_token' => str_repeat('g', 40)])->assertSessionHasNoErrors();
+        $this->assertSame('430.00', Order::firstOrFail()->total);
+
+        app(Settings::class)->set('checkout.coupon_box', true);
+        $this->postJson(route('checkout.coupon', $this->product->id), ['coupon' => 'SAVE10'])->assertOk()->assertJson(['discount' => 50]);
+
+        $offer->update(['is_active' => false]);
+        $this->get($this->product->url())->assertOk()->assertSee('data-discount="0"', false);
     }
 
     public function test_coupon_on_the_checkout_page_keeps_the_details_already_typed(): void

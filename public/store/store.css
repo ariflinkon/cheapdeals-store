@@ -1961,3 +1961,5 @@ details.q .prose{padding:0 0 18px;display:block}details.q .prose p,details.q p{c
 .co .sum:not(.sumfold) .err{color:#FFB4A8}
 .sum .cpn .f{color:var(--ink);min-width:0}.sum .cpn .btn{flex:0 0 auto}
 :is(.ic-co,.sumfold) .cpn .btn{background:var(--hero);color:#fff}:is(.ic-co,.sumfold) .cpn .btn:is(:hover,:focus-visible){background:var(--org);color:var(--hero)}
+@media(min-width:861px){.ic-co.two .ic-side .dc{color:#7FE3B4}}
+@media(max-width:860px){.ic-co.two[data-same] .ic-side .dc{color:#7FE3B4}}

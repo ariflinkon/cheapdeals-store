@@ -102,12 +102,15 @@ class CartController extends Controller
         return redirect()->to(url()->previous().'#coupon')->withInput();
     }
 
-    /** What a code takes off the order form of a product page (this product, its chosen tier and ticked extras). */
+    /**
+     * What comes off in the order form of a product page (this product, its chosen tier and ticked extras):
+     * the typed code, or without one the automatic offer that fits.
+     */
     public function previewCoupon(Request $request, Cart $cart, CouponValidator $coupons, string $product): JsonResponse
     {
-        abort_unless(CheckoutLayout::couponBox(), 404);
+        abort_unless(CheckoutLayout::couponBox() || blank($request->input('coupon')), 404);
         $data = $request->validate([
-            'coupon' => ['required', 'string', 'max:40'],
+            'coupon' => ['nullable', 'string', 'max:40'],
             'bumps' => ['nullable', 'array'],
             'bumps.*' => ['integer'],
         ]);
@@ -120,7 +123,10 @@ class CartController extends Controller
         } finally {
             $cart->restore($saved);
         }
-        $check = $coupons->check(Coupon::findByCode($data['coupon']), $lines, auth('web')->user()?->email, auth('web')->id());
+        $customer = [auth('web')->user()?->email, auth('web')->id()];
+        $check = filled($data['coupon'] ?? null)
+            ? $coupons->check(Coupon::findByCode($data['coupon']), $lines, ...$customer)
+            : $coupons->resolve(null, $lines, ...$customer);
 
         return response()->json([
             'discount' => $check['discount'],

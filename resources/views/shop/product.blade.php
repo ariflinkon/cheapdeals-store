@@ -271,7 +271,7 @@
                 @if ($errors->any() && ! $errors->has('rating'))
                     <div class="alert err-box" role="alert">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
                 @endif
-                <form @class(['ic-co', 'two' => $lay['two']]) method="post" action="{{ route('checkout.express', $p->id) }}" data-once data-capture="{{ route('checkout.capture') }}" data-product="{{ $p->id }}" @if ($lay['mobile'] === $lay['desktop']) data-same @endif>
+                <form @class(['ic-co', 'two' => $lay['two']]) method="post" action="{{ route('checkout.express', $p->id) }}" data-once data-capture="{{ route('checkout.capture') }}" data-product="{{ $p->id }}" data-offer="{{ route('checkout.coupon', $p->id) }}" @if ($hasOffers) data-auto @endif @if ($lay['mobile'] === $lay['desktop']) data-same @endif>
                     @csrf
                     <input type="hidden" name="checkout_token" value="{{ $checkoutToken }}">
                     @if ($tier)<input type="hidden" name="variant" value="{{ $tier->id }}" data-variant-input>@endif
@@ -320,12 +320,12 @@
                                         </div>
                                         @break
                                     @case('total')
-                                        <div class="ofb tot" style="{{ $blk($b) }}"><div class="gt"><span>{{ __('store.product.total') }}</span><span class="num" data-total-text data-total="{{ $price }}" data-format='@json($fmt)'>{{ $isFree ? __('store.free') : money($price) }}</span></div></div>
+                                        <div class="ofb tot" style="{{ $blk($b) }}"><div class="dc" data-offer-row @if ($offerDiscount <= 0) hidden @endif><span data-offer-label data-auto-label="{{ __('store.flow.offer_applied') }}" data-code-label="{{ __('checkout.discount') }}">{{ __('store.flow.offer_applied') }}</span><span class="num" data-offer-amount>− {{ money($offerDiscount) }}</span></div><div class="gt"><span>{{ __('store.product.total') }}</span><span class="num" data-total-text data-total="{{ $price }}" data-discount="{{ $offerDiscount }}" data-format='@json($fmt)'>{{ $isFree ? __('store.free') : money(max(0, $price - $offerDiscount)) }}</span></div></div>
                                         @break
                                     @case('button')
                                         <div class="ofb" style="{{ $blk($b) }}">
                                             @if (\App\Support\CheckoutLayout::couponBox() && ! $isFree)
-                                                <div class="cpnbox" data-coupon="{{ route('checkout.coupon', $p->id) }}">
+                                                <div class="cpnbox" data-coupon>
                                                     <label class="l" for="co-coupon"><x-ico n="tag"/> {{ __('checkout.coupon.question') }}</label>
                                                     <div class="cpn">
                                                         <input class="f" type="text" id="co-coupon" name="coupon" value="{{ old('coupon') }}" placeholder="{{ __('checkout.coupon.label') }}" maxlength="40" autocomplete="off" autocapitalize="characters" data-coupon-input>
@@ -338,7 +338,7 @@
                                                 @if ($isFree && $bumps->isEmpty() && $together->isEmpty())
                                                     {{ __('store.product.get_free') }}
                                                 @else
-                                                    <span>{{ __('store.product.pay', ['amount' => '']) }}</span><span data-total-text>{{ money($price) }}</span>
+                                                    <span>{{ __('store.product.pay', ['amount' => '']) }}</span><span data-total-text>{{ money(max(0, $price - $offerDiscount)) }}</span>
                                                 @endif
                                             </button>
                                             <div class="secure"><x-ico n="shield"/>{{ __('store.product.secure') }}</div>
